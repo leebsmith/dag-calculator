@@ -554,7 +554,7 @@
     "hint": "Solver output: the resolved L/kg ratio. Under the runoff-ratio topology it is derived from the tun mass balance rather than authored."
   },
   "solver.batch.max_achievable_abv": {
-    "label": "Attenuation ceiling",
+    "label": "Attenuation ABV ceiling",
     "hint": "Solver output: the fermentation/attenuation-only ABV ceiling, before capacity limits."
   },
   "solver.batch.max_feasible_abv": {

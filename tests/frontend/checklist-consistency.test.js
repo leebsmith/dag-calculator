@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { withFreshApp } from "./appHelpers.js";
+import { BOUNDARY_DOUBLE } from "../fixtures/boundaryDouble.js";
 import { conditionHolds } from "../../frontend/src/views/producer/checklist/conditions.js";
 import { providerText } from "../../frontend/src/views/producer/checklist/providers.js";
 
@@ -18,11 +19,11 @@ function allText(rows) {
 
 test("hlt_top_up_needed follows the solver top-up", () => {
   assert.equal(
-    conditionHolds("hlt_top_up_needed", { get: () => ({ "hlt.v_hlt_top_up": 0 }) }),
+    conditionHolds("hlt_top_up_needed", { resolve: () => 0 }),
     false
   );
   assert.equal(
-    conditionHolds("hlt_top_up_needed", { get: () => ({ "hlt.v_hlt_top_up": 0.5 }) }),
+    conditionHolds("hlt_top_up_needed", { resolve: () => 0.5 }),
     true
   );
 });
@@ -41,6 +42,49 @@ test("checklist text follows the solved batch", withFreshApp(async (app) => {
   assert.doesNotMatch(allText(rows), /IBU IBU|SRM SRM|pH \d+\.\d+ pH/);
   assert.doesNotMatch(row("mash-out").text.text, / C for/);
   assert.match(row("mash-out").text.text, /°F/);
+}));
+
+test("a served HLT top-up adds its step and observation row", withFreshApp(async (app) => {
+  const rows = checklistRows(app);
+  const step = rows.find((entry) => entry.step_id.text === "lauter-topup");
+  const observation = rows.find((entry) => entry.metric_id.text === "hlt.top_up");
+
+  assert.match(step.text.text, /Top up the HLT by 2\.0 L/);
+  assert.equal(observation.expected.text, "2.0 L");
+  assert.equal(observation.unit.text, "L");
+}, {
+  boundaries: {
+    ...BOUNDARY_DOUBLE,
+    batch_sparge_solver: (inputs) => ({
+      ...BOUNDARY_DOUBLE.batch_sparge_solver(inputs),
+      "hlt.v_hlt_top_up": 2.0,
+    }),
+  },
+}));
+
+test("observation units follow the active presentation", withFreshApp(async (app) => {
+  const row = (rows, id) =>
+    rows.find((entry) => entry.kind.text === "observation" && entry.metric_id.text === id);
+
+  app.setUnit("volume", "gal");
+  app.setUnit("temperature", "degF");
+  app.compute();
+  let rows = checklistRows(app);
+  assert.equal(row(rows, "hlt.fill").expected.text, "7.9 gal");
+  assert.equal(row(rows, "hlt.fill").unit.text, "gal");
+  assert.equal(row(rows, "strike.temp").expected.text, "168.9 °F");
+  assert.equal(row(rows, "strike.temp").unit.text, "°F");
+  assert.equal(row(rows, "first_runnings.volume").unit.text, "gal");
+
+  app.setUnit("volume", "L");
+  app.setUnit("temperature", "degC");
+  app.compute();
+  rows = checklistRows(app);
+  assert.equal(row(rows, "hlt.fill").expected.text, "30.0 L");
+  assert.equal(row(rows, "hlt.fill").unit.text, "L");
+  assert.equal(row(rows, "strike.temp").expected.text, "76.0 °C");
+  assert.equal(row(rows, "strike.temp").unit.text, "°C");
+  assert.equal(row(rows, "first_runnings.volume").unit.text, "L");
 }));
 
 test("the dry-hop prescription prints the schedule sentences", () => {

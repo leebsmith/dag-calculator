@@ -16,7 +16,7 @@
 #let feasibility-rows = (
   ("Max feasible ABV", "solver.batch.max_feasible_abv"),
   ("Binding limit", "solver.batch.binding_constraint"),
-  ("Attenuation ceiling", "solver.batch.max_achievable_abv"),
+  ("Attenuation ABV ceiling", "solver.batch.max_achievable_abv"),
 )
 
 // The extract chain from the grist's potential to the fermenter. `subtract` rows
@@ -70,8 +70,8 @@
     v(4pt)
     text(size: 8pt, fill: rgb("#6b6b6b"))[
       Max feasible ABV is the largest target that both solves and fits the rig;
-      the attenuation ceiling is the fermentation limit alone. The binding limit
-      names the capacity that sets the feasible figure.
+      the attenuation ABV ceiling is the fermentation limit alone. The binding
+      limit names the capacity that sets the feasible figure.
     ]
   })
 
@@ -81,7 +81,9 @@
       heading(level: 2)[Extract Ledger]
       text(size: 9pt, fill: rgb("#6b6b6b"))[
         Extract from the grist's potential to the cold fermenter. Parentheses
-        mark subtractions; the chain closes on the fermenter figure.
+        mark subtractions; the chain closes on the fermenter figure. Each figure
+        is rounded to two decimals, so adding the printed column can differ from
+        a printed total by a hundredth.
       ]
       v(4pt)
       table(

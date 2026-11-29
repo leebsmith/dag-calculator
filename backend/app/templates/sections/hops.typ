@@ -32,10 +32,13 @@
   if summary == none { return }
   let oil = summary.at("oil", default: none)
   if oil == none { return }
-  note[Oil added (kettle): #cell-text(oil)]
-  if present-formatted-table(DRY) {
-    note[Dry hops are not priced; they add oil this figure does not include.]
+  let priced = present-formatted-table(DRY)
+  let tail = if priced {
+    ". Dry hops are not priced; they add oil this figure does not include."
+  } else {
+    "."
   }
+  note[Oil added (kettle): #cell-text(oil)#tail]
 }
 
 // One hop table: a frozen display string per cell, and only the column layout

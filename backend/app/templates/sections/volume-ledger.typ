@@ -62,7 +62,9 @@
 #let render-volume-ledger() = block(breakable: false, {
   text(size: 9pt, fill: rgb("#6b6b6b"))[
     Water and wort volume from strike to the cold fermenter. Parentheses mark
-    subtractions; the chain closes on the fermenter target.
+    subtractions; the chain closes on the fermenter target. Each figure is
+    rounded to one decimal, so adding the printed column can differ from a
+    printed total by a tenth.
   ]
   v(4pt)
   table(

@@ -160,7 +160,7 @@ export const generatedRegistry = {
   "solver.batch.extract.s_tun": {"label":"Mash tun extract","decimals":2},
   "solver.batch.m_grist": {"label":"Grist mass"},
   "solver.batch.mash_thickness_l_per_kg": {"label":"Liquor-to-grist ratio","hint":"Solver output: the resolved L/kg ratio. Under the runoff-ratio topology it is derived from the tun mass balance rather than authored."},
-  "solver.batch.max_achievable_abv": {"label":"Attenuation ceiling","hint":"Solver output: the fermentation/attenuation-only ABV ceiling, before capacity limits."},
+  "solver.batch.max_achievable_abv": {"label":"Attenuation ABV ceiling","hint":"Solver output: the fermentation/attenuation-only ABV ceiling, before capacity limits."},
   "solver.batch.max_feasible_abv": {"label":"Max feasible ABV","hint":"Solver output: the largest target ABV that both solves and fits the rig."},
   "solver.batch.real_attenuation": {"label":"Real attenuation","hint":"Solver output: the share of extract actually fermented (RDF), after the yeast cap."},
   "solver.batch.s_post_boil_target": {"label":"Post-boil extract","decimals":2},

@@ -42,6 +42,9 @@ export function createChecklistFormatter(
     field(path, value) {
       return formatEntry(nodes[path], value);
     },
+    unit(path) {
+      return nodes[path]?.symbol ?? null;
+    },
     text(template) {
       return String(template ?? "").replace(/\{\{([a-z0-9_.]+)\}\}/g, (_, path) => this.path(path));
     },

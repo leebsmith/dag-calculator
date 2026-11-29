@@ -3990,7 +3990,7 @@
         "option_labels": null
       },
       "solver.batch.max_achievable_abv": {
-        "label": "Attenuation ceiling",
+        "label": "Attenuation ABV ceiling",
         "dimension": "abv",
         "unit": "pct",
         "symbol": "%",
@@ -5952,7 +5952,7 @@
         "option_labels": null
       }
     },
-    "hash": "sha256:f199b610683780f31daf5321965947f45335b8a3f74fdd5ec17d0e78d49c20d6"
+    "hash": "sha256:8743b25e76f470e47c9372fd379025fdbeaea3671de0be1163031d4a6041eb4d"
   },
   "batch": {
     "id": "frozen-1",
@@ -8667,5 +8667,5 @@
       "notes": []
     }
   },
-  "content_hash": "sha256:91440e5aec17e36d7fc151c425a4402241f5eb122f217c4a53855e05309edbff"
+  "content_hash": "sha256:937197024462555b2e5d97dd4dc613c3a6b6e8b1dae74c80a96184c2804ccb57"
 }

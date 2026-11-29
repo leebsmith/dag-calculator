@@ -467,12 +467,12 @@ def _emit_operational_findings(
         event.code == "OPT_LP_RELAXATION_APPLIED" for event in events
     )
     effective_ceiling = max(inp.calcium_floor_ppm, inp.calcium_ceiling_ppm)
-    if (
-        floor_applied
-        and not ceiling_relaxed
-        and post_dose["ca"] > effective_ceiling + 1e-6
-    ):
-        events.append(calcium_above_ceiling(post_dose["ca"], effective_ceiling))
+    if floor_applied and not ceiling_relaxed and post_dose["ca"] > effective_ceiling + 1e-6:
+        events.append(
+            calcium_above_ceiling(
+                post_dose["ca"], effective_ceiling, inp.source.get("ca", 0.0)
+            )
+        )
 
     return residual_hlt
 

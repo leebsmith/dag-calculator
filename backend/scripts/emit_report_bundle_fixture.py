@@ -729,7 +729,7 @@ PAYLOAD = FreezePayload(
                 decimals=1,
             ),
             "solver.batch.max_achievable_abv": NodePresentation(
-                label="Attenuation ceiling",
+                label="Attenuation ABV ceiling",
                 dimension="abv",
                 unit="pct",
                 symbol="%",

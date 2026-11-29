@@ -68,6 +68,10 @@ function stepRow(step, state, ctx) {
   };
 }
 
+function observationUnit(metric, fmt) {
+  return fmt.unit(metric.expected) ?? metric.symbol ?? metric.unit ?? "—";
+}
+
 function observationRow(metric, fmt, engine, reportError) {
   let expectedNumber = "—";
   if (metric.expected) {
@@ -92,7 +96,7 @@ function observationRow(metric, fmt, engine, reportError) {
     title: metric.label,
     text: "—",
     expected: metric.expected ? fmt.path(metric.expected) : "—",
-    unit: metric.symbol ?? metric.unit ?? "—",
+    unit: observationUnit(metric, fmt),
     method: (metric.methods ?? []).join(", ") || "—",
     raw: "—",
     corrected: "—",

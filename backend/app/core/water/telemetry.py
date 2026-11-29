@@ -177,15 +177,15 @@ def calcium_below_floor(actual: float, floor: float) -> TelemetryEvent:
     )
 
 
-def calcium_above_ceiling(actual: float, ceiling: float) -> TelemetryEvent:
+def calcium_above_ceiling(actual: float, ceiling: float, source: float) -> TelemetryEvent:
     return _event(
         "GUARDRAIL_CALCIUM_ABOVE_CEILING",
         GUARDRAIL,
         WARNING,
-        f"Calcium {actual:.1f} ppm is above the {ceiling:.0f} ppm ceiling. The source "
-        "water already exceeds it, or the pinned objectives leave no room to stay under.",
-        actual=actual,
+        f"Calcium {actual:.1f} ppm is above the {ceiling:.0f} ppm ceiling: the "
+        f"source contributes {source:.1f} ppm and the salts {actual - source:.1f} ppm.",
         ceiling=ceiling,
+        source=source,
     )
 
 

@@ -555,7 +555,35 @@ def test_a_source_above_the_ceiling_is_reported_and_uses_epsom():
     )
     codes = {event["code"] for event in out.telemetry}
     assert "GUARDRAIL_CALCIUM_ABOVE_CEILING" in codes
+    event = next(
+        event for event in out.telemetry if event["code"] == "GUARDRAIL_CALCIUM_ABOVE_CEILING"
+    )
+    assert "source contributes 180.0 ppm" in event["message"]
     assert out.post_dose_mash_ions["mg"] > source["mg"]
+
+
+def test_a_ceiling_overshoot_from_pinned_targets_names_the_contributors():
+    out = solve_water_chemistry(
+        WaterChemistryInput(
+            grist=[GrainEntry(5.0, 3.0, "BASE")],
+            source=_WARD,
+            target={"so4": 300.0, "cl": 200.0},
+            v_mash_treat_l=23.85,
+            v_hlt_treat_l=0.0,
+            v_hlt_debt_l=0.0,
+            v_sparge_demand_l=0.0,
+            mash_thickness_l_per_kg=2.6,
+            target_mash_ph=5.4,
+            strategy="OPTIMIZE",
+        )
+    )
+    event = next(
+        event for event in out.telemetry if event["code"] == "GUARDRAIL_CALCIUM_ABOVE_CEILING"
+    )
+    assert _WARD["ca"] < event["context"]["ceiling"]
+    assert event["context"]["source"] == _WARD["ca"]
+    assert "source contributes 21.5 ppm" in event["message"]
+    assert "the salts" in event["message"]
 
 
 @pytest.mark.parametrize(("magnesium", "warns"), [(25.0, False), (35.0, True)])

@@ -360,7 +360,7 @@ _36 paths_
 | `solver.batch.hlt.v_sparge_deliverable` | Sparge Deliverable | output | volume | L | 1 | — |
 | `solver.batch.m_grist` | Grist mass | output | mass | kg | 1 | — |
 | `solver.batch.mash_thickness_l_per_kg` | Liquor-to-grist ratio | output | mash_thickness | L_per_kg (L/kg) | 2 | — |
-| `solver.batch.max_achievable_abv` | Attenuation ceiling | output | abv | pct (%) | 1 | — |
+| `solver.batch.max_achievable_abv` | Attenuation ABV ceiling | output | abv | pct (%) | 1 | — |
 | `solver.batch.max_feasible_abv` | Max feasible ABV | output | abv | pct (%) | 1 | — |
 | `solver.batch.previews` | Previews | output | — | — | — | — |
 | `solver.batch.real_attenuation` | Real attenuation | output | percentage | pct (%) | 1 | — |
