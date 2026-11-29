@@ -10,6 +10,7 @@
 #import "sections/batch-facts.typ": present-batch-facts, render-batch-facts
 #import "sections/mash-rests.typ": present-mash-rests, render-mash-rests
 #import "sections/hops.typ": present-hops, render-hops
+#import "sections/hop-strategy.typ": present-hop-strategy, render-hop-strategy
 #import "sections/purchases.typ": present-purchases, render-purchases
 #import "sections/process.typ": present-process, render-process
 #import "sections/yeast.typ": present-yeast, render-yeast
@@ -28,15 +29,16 @@
 //   (id: "…", title: "…", present: <fn>, render: <fn>),
 #let sections = (
   (id: "discussion", title: "Discussion", present: present-discussion, render: render-discussion),
+  (id: "hop-strategy", title: "Hop strategy", present: present-hop-strategy, render: render-hop-strategy),
+  (id: "fermentation-strategy", title: "Fermentation strategy", present: present-fermentation-strategy, render: render-fermentation-strategy),
+  (id: "process", title: "Process notes", present: present-process, render: render-process),
   (id: "brewhouse", title: "Brewhouse", present: present-brewhouse, render: render-brewhouse),
   (id: "equipment", title: "Equipment", present: present-equipment, render: render-equipment),
   (id: "batch-facts", title: "Batch Facts", present: present-batch-facts, render: render-batch-facts),
   (id: "mash-rests", title: "Mash Rests", present: present-mash-rests, render: render-mash-rests),
   (id: "hops", title: "Hops", present: present-hops, render: render-hops),
   (id: "purchases", title: "Purchases", present: present-purchases, render: render-purchases),
-  (id: "process", title: "Process notes", present: present-process, render: render-process),
   (id: "yeast", title: "Yeast", present: present-yeast, render: render-yeast),
-  (id: "fermentation-strategy", title: "Fermentation strategy", present: present-fermentation-strategy, render: render-fermentation-strategy),
   (id: "volume-ledger", title: "Volume Ledger", present: present-volume-ledger, render: render-volume-ledger),
   (id: "liquor-ledger", title: "Liquor Ledger", present: present-liquor-ledger, render: render-liquor-ledger),
   (id: "water-chemistry", title: "Water Chemistry", present: present-water-chemistry, render: render-water-chemistry),

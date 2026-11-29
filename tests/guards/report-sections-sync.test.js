@@ -14,6 +14,7 @@ import {
   readRegistry,
   readSectionFiles,
 } from "../../scripts/report-sections.mjs";
+import { notes } from "../../frontend/src/views/drawer.js";
 
 const SAMPLE = `// === registry:begin ===
 // One line per section:
@@ -53,6 +54,14 @@ test("the app-facing section manifest is in sync with the registry", () => {
 
 test("the registry and the section files agree", () => {
   assert.deepEqual(findContractViolations(readRegistry(), readSectionFiles()), []);
+});
+
+test("the four notes lead the report in drawer order", () => {
+  const sections = readRegistry();
+  assert.deepEqual(
+    sections.slice(0, notes.length).map((section) => section.title),
+    notes.map((note) => note.title)
+  );
 });
 
 test("the parser reads one entry per line, in order", () => {

@@ -4,7 +4,6 @@
 
 #import "../lib/bundle.typ": state
 #import "../lib/format.typ": cell-text, formatted-summary, formatted-table, formatted-text, present-formatted, present-formatted-table
-#import "../lib/prose.typ": prose-cell
 
 #let BOIL = "batch.boil_hops"
 #let WHIRLPOOL = "batch.whirlpool_hops"
@@ -12,13 +11,10 @@
 
 // Boil and whirlpool are solved; dry hops are descriptive and add no IBU, so the
 // section exists when the batch has any charge at all.
-#let present-strategy() = present-formatted-table("report.hop_strategy")
-
 #let present-hops() = (
   present-formatted-table(BOIL)
   or present-formatted-table(WHIRLPOOL)
   or present-formatted-table(DRY)
-  or present-strategy()
 )
 
 #let text-or(path) = if present-formatted(path) { formatted-text(path) } else { "—" }
@@ -88,15 +84,6 @@
 )
 
 #let render-hops() = {
-  if present-strategy() {
-    block(breakable: false, {
-      heading(level: 2)[Hopping Strategy]
-      for row in formatted-table("report.hop_strategy") {
-        prose-cell(row.at("text"))
-      }
-    })
-  }
-
   if present-formatted-table(BOIL) {
     block(breakable: false, {
       heading(level: 2)[Boil Hops]

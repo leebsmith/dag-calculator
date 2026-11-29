@@ -42,15 +42,16 @@ BUNDLE = (
 )
 SECTIONS = (
     "discussion",
+    "hop-strategy",
+    "fermentation-strategy",
+    "process",
     "brewhouse",
     "equipment",
     "batch-facts",
     "mash-rests",
     "hops",
     "purchases",
-    "process",
     "yeast",
-    "fermentation-strategy",
     "volume-ledger",
     "liquor-ledger",
     "water-chemistry",
@@ -319,7 +320,7 @@ def test_hop_strategy_renders_markdown() -> None:
         "**STRATEGYBOLDSENTINEL**\n\n- STRATEGYLISTSENTINEL"
     )
 
-    rendered = render(seal_bundle(data), parse_spec(sections="hops"))
+    rendered = render(seal_bundle(data), parse_spec(sections="hop-strategy"))
     text = _pdf_text(rendered.data)
 
     assert "STRATEGYBOLDSENTINEL" in text

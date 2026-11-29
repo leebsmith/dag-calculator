@@ -32,15 +32,16 @@ pytestmark = pytest.mark.skipif(
 
 SECTION_IDS = (
     "discussion",
+    "hop-strategy",
+    "fermentation-strategy",
+    "process",
     "brewhouse",
     "equipment",
     "batch-facts",
     "mash-rests",
     "hops",
     "purchases",
-    "process",
     "yeast",
-    "fermentation-strategy",
     "volume-ledger",
     "liquor-ledger",
     "water-chemistry",
@@ -279,8 +280,8 @@ GRAIN_PURCHASE_PROBE = (
 )
 
 HOPS_STRATEGY_PROBE = (
-    '#import "sections/hops.typ": present-strategy\n'
-    "#metadata(present-strategy()) <probe>\n"
+    '#import "sections/hop-strategy.typ": present-hop-strategy\n'
+    "#metadata(present-hop-strategy()) <probe>\n"
 )
 
 DISCUSSION_PROBE = (
@@ -348,7 +349,7 @@ def test_hops_is_present_with_the_charges(shared_root: Path) -> None:
 
 def test_hops_is_absent_without_any_charge() -> None:
     bundle = fixture()
-    for table in ("batch.boil_hops", "batch.whirlpool_hops", "batch.dry_hops", "report.hop_strategy"):
+    for table in ("batch.boil_hops", "batch.whirlpool_hops", "batch.dry_hops"):
         del bundle["formatted_tables"][table]
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -364,8 +365,8 @@ def test_the_hop_strategy_survives_without_hop_rows() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         root = stage_root(Path(tmp), bundle)
-        assert probe(root, HOPS_PRESENCE_PROBE) is True
-        render(root, "hops")
+        assert probe(root, HOPS_STRATEGY_PROBE) is True
+        render(root, "hop-strategy")
 
 
 def test_prose_tables_render_with_a_full_cell_grid() -> None:
@@ -443,7 +444,7 @@ def test_the_hop_strategy_is_absent_without_rows() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = stage_root(Path(tmp), bundle)
         assert probe(root, HOPS_STRATEGY_PROBE) is False
-        render(root, "hops")
+        render(root, "hop-strategy")
 
 
 def test_the_discussion_is_present_with_its_markdown(shared_root: Path) -> None:
