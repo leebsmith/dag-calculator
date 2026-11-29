@@ -4,7 +4,7 @@ Generated from `frontend/src/adapters/installers.js` — do not edit by hand.
 Re-sync after any installer change: `node scripts/emit-ownership-index.mjs`.
 The full member table is on demand: `node scripts/emit-ownership-index.mjs --full`.
 
-- Declared members: **889** (624 enumerable, 265 hidden)
+- Declared members: **893** (626 enumerable, 267 hidden)
 - Installers: **24**
 - Card partials: **26**
 - Installers reading another installer's key: **17 of 24**
@@ -20,7 +20,7 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 | `proseValidation` | `frontend/src/adapters/proseValidation.js`, `frontend/src/markdown/validate.js` | 1 | 1 | 2 |
 | `tableConfigs` | `frontend/src/adapters/tableConfigs.js` | 4 | 0 | 0 |
 | `draftEditor` | `frontend/src/adapters/draftEditor.js` | 79 | 0 | 0 |
-| `unitActions` | `frontend/src/adapters/unitActions.js` | 6 | 0 | 0 |
+| `unitActions` | `frontend/src/adapters/unitActions.js` | 7 | 0 | 0 |
 | `snapshot` | `frontend/src/store/snapshot.js` | 7 | 0 | 0 |
 | `libraryUi` | `frontend/src/adapters/libraryUi.js`, `frontend/src/adapters/libraryFields.js`, `frontend/src/adapters/libraryListEditor.js`, `frontend/src/adapters/libraryComposition.js` | 65 | 0 | 0 |
 | `yeast` | `frontend/src/adapters/cards/yeast.js` | 51 | 2 | 0 |
@@ -35,7 +35,7 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 | `malt` | `frontend/src/adapters/cards/malt.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 56 | 2 | 18 |
 | `mash` | `frontend/src/adapters/cards/mash.js`, `frontend/src/adapters/cards/mashGetters.js` | 53 | 2 | 4 |
 | `brewDay` | `frontend/src/adapters/cards/brew-day.js` | 15 | 1 | 1 |
-| `dryHops` | `frontend/src/adapters/cards/dry-hops.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 83 | 2 | 13 |
+| `dryHops` | `frontend/src/adapters/cards/dry-hops.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 86 | 2 | 13 |
 | `water` | `frontend/src/adapters/cards/water.js`, `frontend/src/adapters/cards/waterCardActions.js` | 28 | 2 | 6 |
 | `modalFocus` | `frontend/src/adapters/modalFocus.js` | 2 | 0 | 0 |
 

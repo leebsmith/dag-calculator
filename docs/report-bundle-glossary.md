@@ -24,7 +24,7 @@ collection field; `identity` is a component field.
 
 ## Batch & grist inputs
 
-_146 paths_
+_145 paths_
 
 | Path | Label | Kind | Dimension | Unit | Decimals | Options |
 |---|---|---|---|---|---|---|
@@ -66,10 +66,9 @@ _146 paths_
 | `batch.dry_hops.application_stage` | Stage | field | — | — | — | mash, boil, whirlpool, fermentation |
 | `batch.dry_hops.contact` | Contact | field | — | — | — | — |
 | `batch.dry_hops.hop_id` | Hop ID | field | — | — | — | — |
+| `batch.dry_hops.mass_kg` | Mass | field | mass | g | 1 | — |
 | `batch.dry_hops.notes` | Notes | field | — | — | — | — |
 | `batch.dry_hops.product_type` | Type | field | — | — | — | t90_pellet, flowable_extract, lupulin_pellet, whole_cone |
-| `batch.dry_hops.quantity` | Quantity | field | dimensionless | — | — | — |
-| `batch.dry_hops.unit` | Unit | field | — | — | — | oz, g, ml |
 | `batch.dry_hops.variety` | Hop | field | — | — | — | — |
 | `batch.extract_loss_conversion` | Conversion inefficiency | derived | mass | kg | 2 | — |
 | `batch.extract_loss_kettle` | Kettle losses | derived | mass | kg | 2 | — |
@@ -212,13 +211,13 @@ _41 paths_
 | `grist.trace_malts.fermentability_fraction` | Fermentable | field | percentage | pct (%) | 1 | — |
 | `grist.trace_malts.fermentability_method` | Fermentability Method | field | — | — | — | — |
 | `grist.trace_malts.fermentability_provenance` | Fermentability Provenance | field | — | — | — | — |
-| `grist.trace_malts.mass_kg` | Mass | field | mass | oz | 2 | — |
+| `grist.trace_malts.mass_kg` | Mass | field | mass | g | 1 | — |
 | `grist.trace_malts.name` | Malt | field | — | — | — | — |
 | `grist.trace_malts.notes` | Notes | field | — | — | — | — |
 | `grist.trace_malts.yield_basis` | Yield Basis | field | — | — | — | — |
 | `grist.trace_malts.yield_fraction` | Yield | field | percentage | pct (%) | 1 | — |
 | `grist.trace_malts.yield_provenance` | Yield Provenance | field | — | — | — | — |
-| `grist.trace_malts_mass` | Trace malt mass | derived | mass | oz | 2 | — |
+| `grist.trace_malts_mass` | Trace malt mass | derived | mass | g | 1 | — |
 | `grist.trace_weighted_lovibond` | Weighted trace color | derived | grain_color | EBC | 1 | — |
 | `grist.weighted_lovibond` | Weighted grist color | derived | grain_color | EBC | 1 | — |
 | `grist.weighted_yield_fraction` | Weighted extract yield | derived | percentage | pct (%) | 1 | — |
@@ -463,7 +462,7 @@ _22 paths_
 | `equipment.max_hlt_volume_l` | Max HLT volume | identity | volume | L | 1 | — |
 | `equipment.max_kettle_volume_l` | Max kettle volume | identity | volume | L | 1 | — |
 | `equipment.max_mash_tun_volume_l` | Max mash tun volume | identity | volume | L | 1 | — |
-| `equipment.min_lgr_l_per_kg` | Minimum LGR | identity | mash_thickness | qt_per_lb (qt/lb) | 2 | — |
+| `equipment.min_lgr_l_per_kg` | Minimum LGR | identity | mash_thickness | L_per_kg (L/kg) | 2 | — |
 | `equipment.name` | Name | identity | — | — | — | — |
 | `equipment.nominal_boil_off_rate_l_per_hr` | Nominal boil-off rate | identity | volume_per_time | L_per_hr (L/hr) | 1 | — |
 | `equipment.nominal_conversion_efficiency` | Nominal conversion efficiency | identity | percentage | pct (%) | 1 | — |

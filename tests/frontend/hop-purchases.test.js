@@ -54,25 +54,24 @@ test("unresolved and volume lines do not join the mass total", () => {
   assert.equal(groups[2].resolved, false);
 });
 
-test("dry hops normalise by unit, with ml kept as volume", () => {
-  const massKgOf = (quantity, unit) => (unit === "oz" ? quantity * 0.028349523125 : quantity / 1000);
-  const grams = dryHopPurchaseRow(
-    { hop_id: "citra", variety: "Citra", product_type: "t90_pellet", quantity: 56, unit: "g" },
-    massKgOf
-  );
-  const ounces = dryHopPurchaseRow(
-    { hop_id: "mosaic", variety: "Mosaic", product_type: "lupulin_pellet", quantity: 2, unit: "oz" },
-    massKgOf
-  );
-  const millilitres = dryHopPurchaseRow(
-    { hop_id: "extract", variety: "Extract", quantity: 30, unit: "ml" },
-    massKgOf
-  );
+test("dry hops carry a canonical mass", () => {
+  const grams = dryHopPurchaseRow({
+    hop_id: "citra",
+    variety: "Citra",
+    product_type: "t90_pellet",
+    mass_kg: 0.056,
+  });
+  const ounces = dryHopPurchaseRow({
+    hop_id: "mosaic",
+    variety: "Mosaic",
+    product_type: "lupulin_pellet",
+    mass_kg: 0.05669904625,
+  });
+  const missing = dryHopPurchaseRow({ hop_id: "extract", variety: "Extract" });
 
   assert.ok(Math.abs(grams.massKg - 0.056) < 1e-12);
   assert.ok(Math.abs(ounces.massKg - 0.05669904625) < 1e-12);
-  assert.equal(millilitres.volumeMl, 30);
-  assert.equal(millilitres.massKg, undefined);
+  assert.equal(missing.massKg, null);
 });
 
 test("zero uses are dropped and rows sort by name and form", () => {

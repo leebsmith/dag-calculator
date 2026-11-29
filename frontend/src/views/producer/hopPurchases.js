@@ -3,8 +3,6 @@
 // lines separate. Pure over normalised rows; the report formatter owns unit
 // conversion and display rounding.
 
-const MASS_UNITS = new Set(["g", "oz"]);
-
 function finite(value) {
   return typeof value === "number" && Number.isFinite(value);
 }
@@ -33,14 +31,10 @@ function dryHopBase(row) {
   };
 }
 
-export function dryHopPurchaseRow(row, massKgOf) {
+export function dryHopPurchaseRow(row) {
   const base = dryHopBase(row);
-  const quantity = Number(row?.quantity);
-  if (!Number.isFinite(quantity)) return { ...base, massKg: null };
-  const unit = row?.unit ?? "g";
-  if (unit === "ml") return { ...base, volumeMl: quantity };
-  if (!MASS_UNITS.has(unit)) return { ...base, massKg: null };
-  return { ...base, massKg: massKgOf(quantity, unit) };
+  const mass = Number(row?.mass_kg);
+  return { ...base, massKg: Number.isFinite(mass) ? mass : null };
 }
 
 function nonEmpty(value, fallback) {

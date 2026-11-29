@@ -14,7 +14,7 @@ test("a catalog addition carries the cold-side defaults", withFreshApp((app) => 
   assert.equal(row.hop_id, "cascade");
   assert.equal(row.variety, "Cascade");
   assert.equal(row.product_type, "t90_pellet");
-  assert.equal(row.unit, "g");
+  assert.equal(row.mass_kg, 0);
   assert.equal(row.application_stage, "fermentation");
   assert.deepEqual(row.application, { kind: "event", event: "high_krausen" });
   assert.deepEqual(row.contact, { kind: "open" });
@@ -79,15 +79,15 @@ test("a day application renders in fermenter days", withFreshApp((app) => {
   assert.equal(app.dryHopWhen(app.draftRows[0]), "Day 3.5");
 }));
 
-test("quantity is numeric and removals drop the row", withFreshApp((app) => {
+test("mass is numeric and removals drop the row", withFreshApp((app) => {
   app.openDryHopEditor();
   app.addCatalogDryHop("cascade");
   app.addCatalogDryHop("citra");
-  app.setDryHopDraftNumber(0, "quantity", "56");
+  app.setDryHopDraftMass(0, "56");
   app.saveDryHopEditor();
   app.compute();
 
-  assert.equal(app.dryHopRows[0].quantity, 56);
+  assert.ok(Math.abs(app.dryHopRows[0].mass_kg - 0.056) < 1e-9);
 
   app.openDryHopEditor();
   app.removeDryHop(0);
@@ -124,6 +124,9 @@ test("loadState migrates a legacy dry-hop row", withFreshApp(async (app) => {
   assert.deepEqual(row.contact, { kind: "for", days: 7 });
   assert.match(row.notes, /day 3/);
   assert.equal("application_event" in row, false);
+  assert.ok(Math.abs(row.mass_kg - 0.028349523125) < 1e-12);
+  assert.equal("quantity" in row, false);
+  assert.equal("unit" in row, false);
 }));
 
 test("the inspector surfaces the schedule diagnostics", withFreshApp((app) => {

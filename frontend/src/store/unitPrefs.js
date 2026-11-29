@@ -5,16 +5,18 @@
 
 import { resolveReference } from "../engine/paths.js";
 import { nodeDimension } from "../engine/units.js";
+import { conceptForKey } from "../views/registry/concepts.js";
+import { isValidPick } from "../views/registry/units.js";
 
-const STORAGE_KEY = "brew_unit_preferences";
+const STORAGE_KEY = "brew_unit_preferences_v2";
 
-// Presentation-only card-level unit overrides that do not correspond to a
-// schema field (the hop card has one mass pill for a computed total).
-const CARD_UNIT_KEYS = { "hop.mass": "mass" };
+export function conceptKeyDimension(key) {
+  return conceptForKey(key)?.dimension ?? null;
+}
 
 // The dimension of a field id (node id or dotted reference path). Mirrors the
 // producer's `describe` dimension resolution.
-function fieldDimension(artifact, id) {
+export function fieldDimension(artifact, id) {
   if (artifact.nodes && id in artifact.nodes) return nodeDimension(artifact, id);
   const ref = resolveReference(artifact, id);
   if (!ref) return null;
@@ -43,11 +45,11 @@ export function sanitizeUnitMode(artifact, raw) {
   const dimensions = artifact.dimensions ?? {};
   for (const [key, unitId] of Object.entries(raw)) {
     if (typeof unitId !== "string") continue;
-    const dim = key in dimensions ? key : CARD_UNIT_KEYS[key] ?? fieldDimension(artifact, key);
+    const dim = key in dimensions ? key : conceptKeyDimension(key) ?? fieldDimension(artifact, key);
     if (!dim) continue;
     const def = dimensions[dim];
     if (!def) continue;
-    if (unitId === def.base_unit || (def.units && unitId in def.units)) out[key] = unitId;
+    if (isValidPick(dim, unitId)) out[key] = unitId;
   }
   return out;
 }

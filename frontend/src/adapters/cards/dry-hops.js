@@ -3,8 +3,12 @@
 // no fermentation model, so a schedule records intent, never a prediction.
 
 import { rowDefaults } from "../../views/producer/authoring.js";
+import { toBase } from "../../engine/units.js";
+import { displayValue } from "../../views/producer.js";
 import { defaultApplication, defaultContact } from "../../views/dryHopSchedule.js";
 import { DRY_HOP_NODES as N, DRY_HOP_VALUE_LABELS } from "../../views/registry/dry-hops.js";
+import { HOP_NODES as H } from "../../views/registry/hops.js";
+import { resolvePresentation } from "../../views/registry/concepts.js";
 import { DRY_HOP_FORMS } from "../../views/producer/hopRows.js";
 import {
   countLabel,
@@ -82,9 +86,35 @@ function dryHopActions({ artifact, getView }) {
     dryHopRows: [],
     dryHopSectionOpen: true,
     dryHopProductOptions: dryHopOptions(artifact, "hop_product_form", DRY_HOP_FORM_VALUES),
-    dryHopUnitOptions: dryHopOptions(artifact, "hop_unit"),
 
     dryHopTitle,
+
+    dryHopMassValue(row) {
+      const view = getView();
+      const unitId = resolvePresentation({
+        path: H.totalMass,
+        dimension: "mass",
+        unitMode: view.unitMode,
+      }).unitId;
+      const kg = row?.mass_kg;
+      if (typeof kg !== "number" || !Number.isFinite(kg)) return "";
+      return displayValue(artifact, "mass", unitId, kg);
+    },
+
+    setDryHopDraftMass(index, value) {
+      const view = getView();
+      const unitId = resolvePresentation({
+        path: H.totalMass,
+        dimension: "mass",
+        unitMode: view.unitMode,
+      }).unitId;
+      const text = String(value ?? "").trim();
+      const number = Number(text);
+      const kg = text && Number.isFinite(number)
+        ? toBase(artifact, "mass", unitId, number)
+        : null;
+      getView().patchDraftRow(index, { mass_kg: kg });
+    },
 
     toggleDryHopSection() {
       const view = getView();
@@ -113,6 +143,26 @@ function dryHopActions({ artifact, getView }) {
 
 function dryHopDescriptors(getView) {
   return {
+    dryHopMassUnit: {
+      configurable: true,
+      get() {
+        return resolvePresentation({
+          path: H.totalMass,
+          dimension: "mass",
+          unitMode: getView().unitMode,
+        }).unitId;
+      },
+    },
+    dryHopMassSymbol: {
+      configurable: true,
+      get() {
+        return resolvePresentation({
+          path: H.totalMass,
+          dimension: "mass",
+          unitMode: getView().unitMode,
+        }).symbol;
+      },
+    },
     dryHopSectionMeta: {
       configurable: true,
       get() {
@@ -174,23 +224,6 @@ function dryHopRowIdentitySchema(app) {
       label: "Type",
       modelKey: "product_type",
       options: app.dryHopProductOptions,
-      lazy: true,
-    },
-    {
-      id: "dry-hop-row-quantity",
-      type: "number",
-      label: "Quantity",
-      modelKey: "quantity",
-      min: 0,
-      step: 0.1,
-      lazy: true,
-    },
-    {
-      id: "dry-hop-row-unit",
-      type: "select",
-      label: "Unit",
-      modelKey: "unit",
-      options: app.dryHopUnitOptions,
       lazy: true,
     },
   ];
@@ -255,7 +288,10 @@ export const KEYS = [
   "dryHopSectionMeta",
   "toggleDryHopSection",
   "dryHopProductOptions",
-  "dryHopUnitOptions",
+  "dryHopMassUnit",
+  "dryHopMassSymbol",
+  "dryHopMassValue",
+  "setDryHopDraftMass",
   "dryHopTitle",
   "dryHopTypeLabel",
   "setDryHopDraftField",

@@ -79,8 +79,7 @@
 #let dry-columns = (
   ([Hop], "name", left),
   ([Type], "type", left),
-  ([Qty], "quantity", right),
-  ([Unit], "unit", right),
+  ([Mass], "mass", right),
   ([When], "applied", left),
   ([Contact], "contact", left),
 )

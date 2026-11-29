@@ -10,7 +10,7 @@ export const strip = [
   { id: "og", label: "OG", path: "solver.batch.sg_post_boil", axis: "og" },
   { id: "fg", label: "FG", path: "batch.realized_fg", axis: "fg" },
   { id: "ibu", label: "IBU", path: "batch.hop_realized_ibu", axis: null },
-  { id: "srm", label: "SRM", path: "grist.finished_beer_srm", axis: null },
+  { id: "srm", label: "Beer color", path: "grist.finished_beer_srm", axis: null },
   { id: "ph", label: "Mash pH", path: "solver.water.prescription.predicted_mash_ph", axis: null },
 ];
 
@@ -105,10 +105,10 @@ export const groups = [
       { path: "solver.water.prescription.mash_ph_status", label: "pH status", case: "sentence" },
       { path: "solver.water.prescription.residual_hlt_water_l", label: "Treated liquor left" },
       { path: "batch.sparge_salted_volume", label: "Salted sparge volume" },
-      { path: "solver.water.mash_additions.gypsum_kg", label: "Mash gypsum", unit: "g" },
-      { path: "solver.water.mash_additions.cacl2_kg", label: "Mash calcium chloride", unit: "g" },
-      { path: "solver.water.mash_additions.acid_l", label: "Mash acid", unit: "ml" },
-      { path: "solver.water.sparge_additions.acid_l", label: "Sparge acid", unit: "ml" },
+      { path: "solver.water.mash_additions.gypsum_kg", label: "Mash gypsum", hideZero: true },
+      { path: "solver.water.mash_additions.cacl2_kg", label: "Mash calcium chloride", hideZero: true },
+      { path: "solver.water.mash_additions.acid_l", label: "Mash acid", hideZero: true },
+      { path: "solver.water.sparge_additions.acid_l", label: "Sparge acid", hideZero: true },
     ],
   },
   {

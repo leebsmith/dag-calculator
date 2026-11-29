@@ -4,7 +4,7 @@
 // reads, reactive state, and mutations.
 
 import { displayValue, nonlinearFns } from "./producer.js";
-import { UNIT_SYMBOLS, unitDecimals } from "./registry/units.js";
+import { UNIT_SYMBOLS, masterUnit, unitDecimals } from "./registry/units.js";
 import {
   countLabel,
   formatPercent,
@@ -50,7 +50,7 @@ export function createHopFormatters({ artifact, engine, ui }) {
 
   const formatTemp = (tempC) => {
     if (typeof tempC !== "number" || !Number.isFinite(tempC)) return "—";
-    const unitId = ui.unitMode.temperature ?? "degC";
+    const unitId = masterUnit(ui.unitMode, "temperature");
     const value = displayValue(
       artifact,
       "temperature",

@@ -6,7 +6,6 @@ import { HOP_NODES as N } from "../../views/registry/hops.js";
 import { hopSectionMetaDescriptors } from "../../views/producer/hopSections.js";
 import { bractFloorLine, bractFloorShort } from "../../views/producer/hopBract.js";
 import {
-  HOP_MASS_KEY,
   boilPolicyDescriptors,
   catalogResultLabel,
   combinedMassDisplay,
@@ -18,6 +17,7 @@ import {
   whirlpoolTimelineDescriptors,
 } from "../../views/hopsLogic.js";
 import { formatWithDecimals } from "../../utils.js";
+import { resolvePresentation } from "../../views/registry/concepts.js";
 import { ignoreError } from "../../observability.js";
 
 // The silent `reportError` default is for direct unit tests; the hop card's
@@ -37,7 +37,11 @@ export function massDescriptors({ formatMass, getView }) {
       configurable: true,
       get() {
         const view = getView();
-        return view.unitMode?.[HOP_MASS_KEY] ?? view.unitMode?.mass ?? "g";
+        return resolvePresentation({
+          path: N.totalMass,
+          dimension: "mass",
+          unitMode: view.unitMode,
+        }).unitId;
       },
     },
     boilHopTotalMassDisplay: {

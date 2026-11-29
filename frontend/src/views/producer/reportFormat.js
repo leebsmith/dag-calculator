@@ -338,8 +338,7 @@ function dryHopRows(artifact, catalog, engine) {
     return {
       name: rowName({ name: row.variety }),
       type: cell("product_type", row.product_type),
-      quantity: cell("quantity", row.quantity),
-      unit: cell("unit", row.unit),
+      mass: cell("mass_kg", row.mass_kg),
       applied: { text: schedule.when },
       contact: { text: schedule.contact },
     };

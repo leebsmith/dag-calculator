@@ -136,13 +136,13 @@ const PROVIDERS = {
   "dryHopSchedule": ({ engine, fmt }) => {
     const rows = engine.get(N.dryHops) ?? [];
     const list = rows.map((row) => {
-      const quantity = fmt.field(N.dryHopQuantity, row.quantity);
+      const mass = fmt.field(N.dryHopMass, row.mass_kg);
       const schedule = renderSchedule(row);
       const contact =
         schedule.contact === "no end recorded"
           ? "no contact end recorded"
           : `contact ${schedule.contact}`;
-      return `${quantity} ${row.unit ?? "g"} ${hopName(row)} — ${schedule.when}; ${contact}`;
+      return `${mass} ${hopName(row)} — ${schedule.when}; ${contact}`;
     });
     return list.length > 0 ? list.join("; ") : "No dry hops.";
   },

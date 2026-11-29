@@ -123,8 +123,7 @@ DRY_HOPS = [
         "hop_id": "mosaic",
         "variety": "Mosaic",
         "product_type": "t90_pellet",
-        "quantity": 1.0,
-        "unit": "oz",
+        "mass_kg": 0.028349523125,
         "application_stage": "fermentation",
         "application": {"kind": "event", "event": "high_krausen"},
         "contact": {
@@ -1258,10 +1257,9 @@ PAYLOAD = FreezePayload(
                     "terpene_isolate": "Terpene isolate",
                 },
             ),
-            "batch.dry_hops.quantity": NodePresentation(
-                label="Qty", dimension="dimensionless", decimals=1
+            "batch.dry_hops.mass_kg": NodePresentation(
+                label="Mass", dimension="mass", unit="g", symbol="g", decimals=1
             ),
-            "batch.dry_hops.unit": NodePresentation(label="Unit", options=["oz", "g", "ml"]),
             "batch.dry_hops.application_stage": NodePresentation(
                 label="Stage",
                 options=["mash", "boil", "whirlpool", "fermentation"],
@@ -1660,8 +1658,7 @@ PAYLOAD = FreezePayload(
             {
                 "name": FormattedValue(text="Mosaic"),
                 "type": FormattedValue(text="T-90 pellet"),
-                "quantity": FormattedValue(text="1.0", number="1.0"),
-                "unit": FormattedValue(text="oz"),
+                "mass": FormattedValue(text="28.3 g", number="28.3", unit="g"),
                 "applied": FormattedValue(text="High krausen"),
                 "contact": FormattedValue(text="until Terminal gravity"),
             },

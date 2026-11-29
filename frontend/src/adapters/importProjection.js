@@ -210,11 +210,9 @@ function whirlpoolHopRow(row, catalog) {
 function dryHopRow(row, catalog) {
   const item = catalog("hop", row.ref);
   if (!item) return null;
-  const grams = (massKg(row.quantity) ?? 0) * 1000;
   return {
     ...makeDryHopRow(artifact, item),
-    quantity: grams,
-    unit: "g",
+    mass_kg: massKg(row.quantity) ?? 0,
     contact: migrateLegacyRow({ contact_duration_min: row.duration_min ?? null }).contact,
   };
 }

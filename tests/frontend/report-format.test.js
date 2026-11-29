@@ -250,8 +250,7 @@ const DRY_HOP = {
   hop_id: "mosaic",
   variety: "Mosaic",
   product_type: "t90_pellet",
-  quantity: 1,
-  unit: "oz",
+  mass_kg: 0.028349523125,
   application_stage: "fermentation",
   application: { kind: "event", event: "high_krausen" },
   contact: { kind: "until", instant: { kind: "event", event: "terminal_gravity" } },
@@ -295,8 +294,7 @@ test("hop tables carry the charges, the solved cells and the choice labels", asy
   const dry = tables["batch.dry_hops"];
   assert.equal(dry.length, 1);
   assert.equal(dry[0].type.text, "T-90 pellet");
-  assert.equal(dry[0].quantity.text, "1");
-  assert.equal(dry[0].unit.text, "oz");
+  assert.equal(dry[0].mass.text, "28.3 g");
   assert.equal(dry[0].applied.text, "High krausen");
   assert.equal(dry[0].contact.text, "until Terminal gravity");
 
@@ -352,27 +350,6 @@ test("a blank discussion or fermentation strategy emits no report rows", async (
   app.fermentationStrategy = "";
   assert.deepEqual(app.reportFormattedTables()["report.discussion"], []);
   assert.deepEqual(app.reportFormattedTables()["report.fermentation_strategy"], []);
-});
-
-test("a volume dry hop prints millilitres in the purchase table", async () => {
-  const app = await booted();
-  app.engine.setCollection("batch.boil_hops", []);
-  app.engine.setCollection("batch.whirlpool_hops", []);
-  app.engine.setCollection("batch.dry_hops", [
-    {
-      ...DRY_HOP,
-      hop_id: "extract",
-      variety: "Extract",
-      product_type: "flowable_extract",
-      quantity: 30,
-      unit: "ml",
-    },
-  ]);
-  app.compute();
-  const purchases = app.reportFormattedTables()["report.hop_purchases"];
-  assert.equal(purchases.length, 1);
-  assert.equal(purchases[0].name.text, "Extract");
-  assert.equal(purchases[0].purchase.text, "30 ml");
 });
 
 test("a dry hop duration reaches the report in days", async () => {

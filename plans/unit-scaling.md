@@ -6,7 +6,7 @@ target_repo: ~/Development/dag-calculator
 depends_on: []
 blocks: []
 gate: —
-status: exploration
+status: superseded by archive/2026-11/unit-presentation.md (families adopted; auto-display restricted to purchases)
 ---
 
 # Unit Scaling — scale families + auto-display
@@ -14,6 +14,10 @@ status: exploration
 Forward-looking exploration. Split today's single "unit" notion into **scale**
 (pure multiple of the base) vs **conversion** (cross-system), and add systematic
 **scale families** (S1) plus magnitude-based **auto-display** (S2). No SI rebase.
+
+> Superseded: `plans/archive/2026-11/unit-presentation.md` adopts families and rungs, retires
+> per-path pins in favour of concept declarations, and restricts auto-display to
+> the Purchases section. S1 survives in spirit; S2 does not.
 
 ## Conceptual model
 

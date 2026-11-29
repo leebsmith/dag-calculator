@@ -34,11 +34,7 @@ export function hopPurchaseRows({ artifact, catalog, engine, resolvedList, forma
       form: row.product_form ?? "t90_pellet",
       massKg: massOrNull(whirlpoolSolved[index]?.mass_kg),
     })),
-    ...dry.map((row) =>
-      dryHopPurchaseRow(row, (quantity, unit) =>
-        toBase(artifact, "mass", unit, quantity, nl)
-      )
-    ),
+    ...dry.map((row) => dryHopPurchaseRow(row)),
   ];
   return hopPurchaseGroups(rows).map((group) => {
     let purchase = { text: "—" };

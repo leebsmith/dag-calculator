@@ -1,13 +1,11 @@
 {
   "batch.attenuation_above_cap": {
     "label": "Above malt cap",
-    "displayUnit": "pct",
     "symbol": "pts",
     "hint": "Apparent attenuation above the malt cap: uncapped sugar extract. Absent when the cap is not exceeded."
   },
   "batch.attenuation_derate_points": {
     "label": "Batch derate (points)",
-    "displayUnit": "pct",
     "symbol": "pts",
     "hint": "Percentage points subtracted from the strain's published attenuation. 0 = no derate."
   },
@@ -88,11 +86,8 @@
   "batch.dry_hops.product_type": {
     "label": "Type"
   },
-  "batch.dry_hops.quantity": {
-    "label": "Quantity"
-  },
-  "batch.dry_hops.unit": {
-    "label": "Unit"
+  "batch.dry_hops.mass_kg": {
+    "label": "Mass"
   },
   "batch.dry_hops.variety": {
     "label": "Hop"
@@ -134,16 +129,14 @@
     "label": "HLT starting volume"
   },
   "batch.bract_floor_kg": {
-    "label": "Bract floor",
-    "displayUnit": "g"
+    "label": "Bract floor"
   },
   "batch.bract_floor_ratio": {
     "label": "Bract floor ratio",
     "hint": "YCH's benchmark: grams of bract-carrying hop per gram of lupulin. A policy default, not a physical limit."
   },
   "batch.bract_shortfall_kg": {
-    "label": "Bract shortfall",
-    "displayUnit": "g"
+    "label": "Bract shortfall"
   },
   "batch.hop_allocation_mode": {
     "label": "Hop allocation",
@@ -373,8 +366,7 @@
     "label": "Max mash tun volume"
   },
   "equipment.min_lgr_l_per_kg": {
-    "label": "Minimum LGR",
-    "displayUnit": "qt_per_lb"
+    "label": "Minimum LGR"
   },
   "equipment.nominal_boil_off_rate_l_per_hr": {
     "label": "Nominal boil-off rate"
@@ -450,8 +442,7 @@
     "label": "Fermentable"
   },
   "grist.trace_malts.mass_kg": {
-    "label": "Mass",
-    "displayUnit": "oz"
+    "label": "Mass"
   },
   "grist.trace_malts.name": {
     "label": "Malt"
@@ -460,8 +451,7 @@
     "label": "Yield"
   },
   "grist.trace_malts_mass": {
-    "label": "Trace malt mass",
-    "displayUnit": "oz"
+    "label": "Trace malt mass"
   },
   "grist.trace_weighted_lovibond": {
     "label": "Weighted trace color"
@@ -585,56 +575,43 @@
     "label": "Post-boil gravity"
   },
   "solver.hops.bract_mass_kg": {
-    "label": "Bract hop mass",
-    "displayUnit": "g"
+    "label": "Bract hop mass"
   },
   "solver.hops.boil_mass_kg": {
-    "label": "Boil hop mass",
-    "displayUnit": "g"
+    "label": "Boil hop mass"
   },
   "solver.hops.lupulin_mass_kg": {
-    "label": "Lupulin hop mass",
-    "displayUnit": "g"
+    "label": "Lupulin hop mass"
   },
   "solver.hops.total_mass_kg": {
-    "label": "Total hop mass",
-    "displayUnit": "g"
+    "label": "Total hop mass"
   },
   "solver.hops.whirlpool_mass_kg": {
-    "label": "Whirlpool hop mass",
-    "displayUnit": "g"
+    "label": "Whirlpool hop mass"
   },
   "solver.water.mash_additions.acid_l": {
-    "label": "Mash acid",
-    "displayUnit": "ml"
+    "label": "Mash acid"
   },
   "solver.water.mash_additions.baking_soda_kg": {
-    "label": "Mash baking soda",
-    "displayUnit": "g"
+    "label": "Mash baking soda"
   },
   "solver.water.mash_additions.cacl2_kg": {
-    "label": "Mash calcium chloride",
-    "displayUnit": "g"
+    "label": "Mash calcium chloride"
   },
   "solver.water.mash_additions.chalk_kg": {
-    "label": "Mash chalk",
-    "displayUnit": "g"
+    "label": "Mash chalk"
   },
   "solver.water.mash_additions.epsom_kg": {
-    "label": "Mash Epsom salt",
-    "displayUnit": "g"
+    "label": "Mash Epsom salt"
   },
   "solver.water.mash_additions.gypsum_kg": {
-    "label": "Mash gypsum",
-    "displayUnit": "g"
+    "label": "Mash gypsum"
   },
   "solver.water.mash_additions.nacl_kg": {
-    "label": "Mash table salt",
-    "displayUnit": "g"
+    "label": "Mash table salt"
   },
   "solver.water.mash_additions.pickling_lime_kg": {
-    "label": "Mash pickling lime",
-    "displayUnit": "g"
+    "label": "Mash pickling lime"
   },
   "solver.water.prescription.mash_ph_status": {
     "label": "Mash pH status",
@@ -654,36 +631,28 @@
     "label": "Treated liquor remaining"
   },
   "solver.water.sparge_additions.acid_l": {
-    "label": "Sparge acid",
-    "displayUnit": "ml"
+    "label": "Sparge acid"
   },
   "solver.water.sparge_additions.baking_soda_kg": {
-    "label": "Sparge baking soda",
-    "displayUnit": "g"
+    "label": "Sparge baking soda"
   },
   "solver.water.sparge_additions.cacl2_kg": {
-    "label": "Sparge calcium chloride",
-    "displayUnit": "g"
+    "label": "Sparge calcium chloride"
   },
   "solver.water.sparge_additions.chalk_kg": {
-    "label": "Sparge chalk",
-    "displayUnit": "g"
+    "label": "Sparge chalk"
   },
   "solver.water.sparge_additions.epsom_kg": {
-    "label": "Sparge Epsom salt",
-    "displayUnit": "g"
+    "label": "Sparge Epsom salt"
   },
   "solver.water.sparge_additions.gypsum_kg": {
-    "label": "Sparge gypsum",
-    "displayUnit": "g"
+    "label": "Sparge gypsum"
   },
   "solver.water.sparge_additions.nacl_kg": {
-    "label": "Sparge table salt",
-    "displayUnit": "g"
+    "label": "Sparge table salt"
   },
   "solver.water.sparge_additions.pickling_lime_kg": {
-    "label": "Sparge pickling lime",
-    "displayUnit": "g"
+    "label": "Sparge pickling lime"
   },
   "solver.water.strategy": {
     "label": "Resolved strategy",
@@ -741,8 +710,8 @@
   "water.cacl2_form": {
     "label": "CaCl2 form",
     "optionLabels": {
-      "CACL2_DIHYDRATE": "Dihydrate (CaCl\u2082\u00b72H\u2082O)",
-      "CACL2_ANHYDROUS": "Anhydrous (CaCl\u2082)"
+      "CACL2_DIHYDRATE": "Dihydrate (CaCl₂·2H₂O)",
+      "CACL2_ANHYDROUS": "Anhydrous (CaCl₂)"
     }
   },
   "water.calcium_floor_ppm": {
@@ -756,22 +725,22 @@
   "water.gypsum_form": {
     "label": "Gypsum form",
     "optionLabels": {
-      "GYPSUM_DIHYDRATE": "Dihydrate (CaSO\u2084\u00b72H\u2082O)",
-      "GYPSUM_ANHYDROUS": "Anhydrous (CaSO\u2084)"
+      "GYPSUM_DIHYDRATE": "Dihydrate (CaSO₄·2H₂O)",
+      "GYPSUM_ANHYDROUS": "Anhydrous (CaSO₄)"
     }
   },
   "water.preferred_alkaline_agent": {
     "label": "Alkaline agent",
     "optionLabels": {
-      "BAKING_SODA": "Baking soda (NaHCO\u2083)",
-      "CHALK": "Chalk (CaCO\u2083)",
-      "PICKLING_LIME": "Pickling lime (Ca(OH)\u2082)"
+      "BAKING_SODA": "Baking soda (NaHCO₃)",
+      "CHALK": "Chalk (CaCO₃)",
+      "PICKLING_LIME": "Pickling lime (Ca(OH)₂)"
     }
   },
   "water.salt_distribution": {
     "label": "Salt distribution",
     "optionLabels": {
-      "PROPORTIONAL": "Split \u2014 grist and HLT",
+      "PROPORTIONAL": "Split — grist and HLT",
       "MASH_ONLY": "Mash only salts"
     }
   },

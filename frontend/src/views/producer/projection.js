@@ -4,8 +4,7 @@
 import { fromBase } from "../../engine/units.js";
 import { rendererFor } from "../renderers.js";
 import { surfaceManifest } from "../registry/surface.generated.js";
-import { UNIT_DIMENSIONS, UNIT_SYMBOLS, unitDecimals } from "../registry/units.js";
-import { unitSymbol } from "../../utils.js";
+import { resolvePresentation } from "../registry/concepts.js";
 
 export function describeField(artifact, id) {
   const entry = surfaceManifest.paths[id];
@@ -23,16 +22,12 @@ export function describeField(artifact, id) {
   return field;
 }
 
-function dimensionDefaultUnit(dimensionId) {
-  return UNIT_DIMENSIONS.find((d) => d.id === dimensionId)?.default ?? null;
-}
-
 // Resolve a collection's display columns. Shared by the producer's engine-backed
 // collection field AND the draft editors, so header units / cell conversion are
-// single-sourced. Unit precedence mirrors scalar fields:
-//   registry pin → master (menu) → dimension default → base.
+// single-sourced. Unit precedence is the concept resolver's:
+//   user key -> concept declaration -> registry pin -> master -> default.
 // `displayUnit` is the effective unit used for value conversion; `unit` is the
-// symbol shown in the header (falls back to the base symbol).
+// symbol shown in the header.
 export function resolveCollectionColumns(artifact, registry, collectionId, entry = {}, unitMode = {}) {
   const node = artifact.nodes[collectionId];
   if (!node || node.kind !== "collection") {
@@ -45,18 +40,21 @@ export function resolveCollectionColumns(artifact, registry, collectionId, entry
     // `item_schema`; its dimension still drives the display unit.
     const spec = schema[c] ?? node.fields?.[c]?.output ?? {};
     const meta = registry[`${collectionId}.${c}`] ?? {};
-    const dimDef = spec.dimension ? UNIT_DIMENSIONS.find((d) => d.id === spec.dimension) : null;
-    const unitId = spec.dimension
-      ? meta.displayUnit ?? unitMode[spec.dimension] ?? dimensionDefaultUnit(spec.dimension) ?? null
+    const presentation = spec.dimension
+      ? resolvePresentation({
+          path: `${collectionId}.${c}`,
+          dimension: spec.dimension,
+          unitMode,
+          displayUnit: meta.displayUnit,
+        })
       : null;
-    const shownUnitId = unitId ?? dimDef?.units?.[0]?.[0] ?? null;
     return {
       id: c,
       label: meta.label ?? c,
       dimension: spec.dimension ?? null,
-      displayUnit: unitId,
-      unit: shownUnitId ? unitSymbol(UNIT_SYMBOLS, spec.dimension, shownUnitId) : null,
-      decimals: meta.decimals ?? unitDecimals(spec.dimension, shownUnitId),
+      displayUnit: presentation?.unitId ?? null,
+      unit: presentation?.symbol ?? null,
+      decimals: meta.decimals ?? presentation?.decimals ?? null,
       editable: inputs ? inputs.has(c) : true,
     };
   });

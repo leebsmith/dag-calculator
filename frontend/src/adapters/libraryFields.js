@@ -3,7 +3,7 @@
 
 import { CATALOGS, schemaFor } from "../store/userCatalog.js";
 import { fieldLabel } from "../views/registry/fieldLabels.js";
-import { UNIT_DIMENSIONS, UNIT_SYMBOLS, unitDecimals } from "../views/registry/units.js";
+import { UNIT_DIMENSIONS, UNIT_SYMBOLS, masterUnit, unitDecimals } from "../views/registry/units.js";
 import { formatPercent, unitSymbol } from "../utils.js";
 
 const CAPTURE_FIELDS = new Set(["yield_basis"]);
@@ -32,7 +32,7 @@ function numberField(field, spec, unitMode, label = fieldLabel(field)) {
       symbol: null,
     };
   }
-  const unitId = unitMode[spec.dimension] ?? dimDef.default ?? dimDef.units[0][0];
+  const unitId = masterUnit(unitMode, spec.dimension);
   return {
     field,
     label,

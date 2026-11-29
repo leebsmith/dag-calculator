@@ -5,6 +5,7 @@
 import * as mash from "../../views/mash.js";
 import { toBase } from "../../engine/index.js";
 import { displayValue, nonlinearFns } from "../../views/producer.js";
+import { masterUnit } from "../../views/registry/units.js";
 import {
   isRestOutsideBand,
   materializeMashRests,
@@ -30,7 +31,7 @@ function conversionActions({ artifact, engine, getView }) {
     // `displayValue` so unit conversion stays single-sourced (guard A8a).
     _convert(dimension, value, fallbackUnit) {
       if (value == null) return null;
-      const unitId = getView().unitMode?.[dimension] ?? fallbackUnit ?? null;
+      const unitId = masterUnit(getView().unitMode, dimension) ?? fallbackUnit ?? null;
       return displayValue(artifact, dimension, unitId, value, nonlinearFns(artifact, engine));
     },
 
@@ -169,7 +170,7 @@ function modalActions({ artifact, getView }) {
       row.use_temp_c =
         displayVal === ""
           ? null
-          : toBase(artifact, "temperature", view.unitMode?.temperature ?? "degC", Number(displayVal));
+          : toBase(artifact, "temperature", masterUnit(view.unitMode, "temperature"), Number(displayVal));
       if (row.use_temp_c != null && Number.isNaN(row.use_temp_c)) row.use_temp_c = null;
       view.mashDraftDirty = true;
     },

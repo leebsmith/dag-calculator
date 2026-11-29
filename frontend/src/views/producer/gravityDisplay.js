@@ -10,14 +10,14 @@
 // (its preview memo compares inputs by identity).
 
 import { platoToSg, sgToPlato } from "../../engine/fermentation.js";
-import { UNIT_SYMBOLS, unitDecimals } from "../registry/units.js";
+import { UNIT_SYMBOLS, masterUnit, unitDecimals } from "../registry/units.js";
 import { unitSymbol } from "../../utils.js";
 
 export const GRAVITY_DIMENSION = "gravity";
 
 const CACHE = new Map();
 
-export function gravityDisplay(unitId = "Plato") {
+export function gravityDisplay(unitId = masterUnit({}, GRAVITY_DIMENSION) ?? "Plato") {
   const cached = CACHE.get(unitId);
   if (cached) return cached;
 

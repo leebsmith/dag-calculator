@@ -166,10 +166,15 @@ enforces. A guard pins the descriptor to that module so the two cannot drift.
 
 `dry_hop_row` carries `application` and `contact` in place of
 `application_event`, `contact_duration_min`, `contact_until` and
-`time_of_application`. `application_stage`, `product_type`, `quantity`, `unit`,
+`time_of_application`. `application_stage`, `product_type`, `mass_kg`,
 `hop_id`/`variety` and `notes` are unchanged. A new charge defaults to
 `application = { kind: "event", event: "high_krausen" }` and
 `contact = { kind: "open" }` — the same intent the old null/null pair carried.
+
+`mass_kg` is canonical (kg); the display unit follows the hop concept, so an
+imperial batch shows ounces without the row storing a unit. Drafts that predate
+this store `quantity` plus a `unit` enum; `migrateDryHopMass` converts them once on
+load and drops the retired fields.
 
 ### Migration from legacy rows
 
@@ -190,7 +195,7 @@ minute count lands as a `for` span.
 
 ## UI, derived from the descriptor
 
-- **Editor table**: hop, type, quantity and unit stay inline. The schedule is
+- **Editor table**: hop, type and mass stay inline. The schedule is
   read-only there — the When and Contact columns print the sentences and the
   row's pencil opens the inspector. Three nested controls per cell did not fit
   and caused the clipping.

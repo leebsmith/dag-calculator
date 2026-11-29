@@ -32,10 +32,10 @@ test("the artifact grammar revision matches the validator and generated docs", (
   const a = artifact();
   assert.deepEqual(
     [...SUPPORTED_SCHEMA_VERSIONS],
-    [12],
+    [13],
     "SUPPORTED_SCHEMA_VERSIONS must require exactly the Jexl revision"
   );
-  assert.equal(a.schema_version, 12, "artifact schema_version must be 12");
+  assert.equal(a.schema_version, 13, "artifact schema_version must be 13");
 
   const inventory = read("docs/dag-artifacts/inventory.md");
   const inventoryVersion = inventory.match(/`schema_version`: \*\*(\d+)\*\*/);

@@ -147,7 +147,7 @@ test("hop mass unit cycles and changes the readout", withFreshApp((app) => {
   assert.equal(app.hopMassUnit, "g");
 }));
 
-test("one hop mass pill follows the master until overridden", withFreshApp((app) => {
+test("one hop mass pill follows the concept until overridden", withFreshApp((app) => {
   app.setTargetIbu(40);
   app.setWhirlpoolFraction(0.25);
 
@@ -161,19 +161,19 @@ test("one hop mass pill follows the master until overridden", withFreshApp((app)
   app.compute();
 
   app.setUnit("mass", "kg");
-  assert.equal(app.hopMassUnit, "kg");
-  assert.match(app.hopMass(app.hopRows[0]), /kg$/);
-  assert.match(app.whirlpoolHopMass(app.whirlpoolHopRows[0]), /kg$/);
-  assert.match(app.boilHopTotalMassDisplay, /kg$/);
-  assert.match(app.whirlpoolHopTotalMassDisplay, /kg$/);
-
-  app.toggleHopMassUnit(); // kg -> oz override
-  assert.equal(app.hopMassUnit, "oz");
-  assert.match(app.hopMass(app.hopRows[0]), /oz$/);
-  assert.match(app.whirlpoolHopMass(app.whirlpoolHopRows[0]), /oz$/);
+  assert.equal(app.hopMassUnit, "g");
+  assert.match(app.hopMass(app.hopRows[0]), /g$/);
+  assert.match(app.whirlpoolHopMass(app.whirlpoolHopRows[0]), /g$/);
+  assert.match(app.boilHopTotalMassDisplay, /g$/);
+  assert.match(app.whirlpoolHopTotalMassDisplay, /g$/);
 
   app.setUnit("mass", "lb");
-  assert.equal(app.hopMassUnit, "oz"); // the override survives a master change
+  assert.equal(app.hopMassUnit, "oz"); // the fine rung follows the family
+
+  app.toggleHopMassUnit(); // oz -> g override
+  assert.equal(app.hopMassUnit, "g");
+  app.setUnit("mass", "kg");
+  assert.equal(app.hopMassUnit, "g"); // the override survives a master change
 }));
 
 test("whirlpool hops: parts normalize to IBU shares and the served mass renders", withFreshApp((app) => {

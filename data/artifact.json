@@ -1,8 +1,8 @@
 {
-  "schema_version": 12,
+  "schema_version": 13,
   "meta": {
     "name": "batch-brewing-calculator-logic",
-    "description": "Canonical business-logic DAG (schema_version 12, full population). Every input, selection, collection, derived value, boundary contract, schema, function, constant, taxonomy, and relation required by the brewing calculator, verified against the known-good solver code (batch_solver.py, water.py, utils.py) and the boundary contracts (boundary.py).",
+    "description": "Canonical business-logic DAG (schema_version 13, full population). Every input, selection, collection, derived value, boundary contract, schema, function, constant, taxonomy, and relation required by the brewing calculator, verified against the known-good solver code (batch_solver.py, water.py, utils.py) and the boundary contracts (boundary.py).",
     "status": "complete"
   },
   "identity": {
@@ -533,11 +533,6 @@
     "hop_allocation_mode": [
       "ibu_split",
       "mass_pool"
-    ],
-    "hop_unit": [
-      "oz",
-      "g",
-      "ml"
     ],
     "hop_product_form": [
       "t90_pellet",
@@ -1601,12 +1596,8 @@
         "taxonomy": "hop_product_form",
         "default": "t90_pellet"
       },
-      "quantity": {
-        "dimension": "dimensionless"
-      },
-      "unit": {
-        "taxonomy": "hop_unit",
-        "default": "g"
+      "mass_kg": {
+        "dimension": "mass"
       },
       "application_stage": {
         "taxonomy": "hop_addition_stage",

@@ -2,7 +2,7 @@
 // converts numerics through their dimension, and surfaces hints/notes.
 
 import { fromBase } from "../../engine/units.js";
-import { UNIT_DIMENSIONS, UNIT_SYMBOLS, unitDecimals } from "../registry/units.js";
+import { UNIT_DIMENSIONS, UNIT_SYMBOLS, masterUnit, unitDecimals } from "../registry/units.js";
 import { unitSymbol } from "../../utils.js";
 import { describeField } from "./projection.js";
 import { formatCell } from "./cell.js";
@@ -39,7 +39,7 @@ function cellDisplay(artifact, dimension, value, unitMode, nl, meta = {}) {
   if (typeof value !== "number" || !dimension) return formatCell(value);
   const dimDef = UNIT_DIMENSIONS.find((d) => d.id === dimension);
   const unitId = dimDef
-    ? meta.displayUnit ?? unitMode[dimension] ?? dimDef.default ?? dimDef.units[0][0]
+    ? meta.displayUnit ?? masterUnit(unitMode, dimension)
     : null;
   const shown = dimDef && unitId ? fromBase(artifact, dimension, unitId, value, nl) : value;
   const decimals = meta.decimals ?? unitDecimals(dimension, unitId);

@@ -156,8 +156,9 @@ minutes. Raw values are the record; they are never display-ready.
 ```
 
 - The browser's freeze payload computes it with the **same formatter the UI
-  uses**, at the unit preference in force at freeze (`unitMode`: per-field
-  override → registry pin → per-dimension choice → dimension default).
+  uses**, at the unit preference in force at freeze (`unitMode`: per-concept or
+  per-field override → concept declaration → dimension family → dimension
+  default).
 - `text` is number + symbol (`%` is tight; other symbols take a space).
 - `number` and `unit` split the figure for tables that align the numbers and
   units in separate columns.

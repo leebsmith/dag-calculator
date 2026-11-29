@@ -24,14 +24,14 @@ function display(read, format, artifact, path, { unit, casing } = {}) {
     if (value === "") return DASH;
     return casing === "sentence" ? sentence(value) : value;
   }
-  return format({ value, dimension: dimensionOf(artifact, path), unit });
+  return format({ path, value, dimension: dimensionOf(artifact, path), unit });
 }
 
 function rowsOf(read, format, artifact, declared) {
   const rows = [];
   for (const row of declared) {
     // A dosed addition is only listed when it is nonzero, like the water card.
-    if (row.unit && !(read(row.path) > 0)) continue;
+    if (row.hideZero && !(read(row.path) > 0)) continue;
     rows.push({
       path: row.path,
       label: row.label,

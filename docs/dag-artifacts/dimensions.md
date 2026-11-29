@@ -3,7 +3,9 @@
 This document defines the dimension system: base dimensions, special
 dimensions, derived (compound) dimensions, and the four transform kinds. Unit
 conversion is **derived** from a value's dimension — there is no per-field
-conversion registry.
+conversion registry. Which unit a surface *shows* is presentation: a dimension's
+families and rungs plus the concept declarations in
+`frontend/src/views/registry/concepts.js`, never a per-path conversion table.
 
 ---
 
@@ -145,3 +147,39 @@ and are not checked; so are intentionally modeled-away quantities (`grist.mcu`
 is declared `dimensionless`). The set of unchecked derived nodes is pinned by
 `tests/guards/dimension-coverage.test.js` — a new one must be reviewed, not
 silently skipped.
+
+---
+
+## 6. Presentation (families, rungs, concepts)
+
+The artifact owns **conversion**; the registry owns **selection**. The two axes
+are independent:
+
+- **Family** — the measurement system or representation set: `mass` metric
+  (`kg`, `g`) or imperial (`lb`, `oz`); `volume` metric (`L`, `ml`) or imperial
+  (`gal`, `qt`); `gravity` SG or Plato; `beer_color` SRM or EBC; `percentage`
+  fraction or `%`.
+- **Rung** — the position within a family, ordered fine → coarse. A concept says
+  `fine` or `coarse`, never a raw unit, so it cannot become a cross-system
+  exception when the master changes.
+
+A **concept** is the unit owner for a set of paths. The declared concepts are hop
+mass (fine), the bill (coarse), trace malts (fine), dosing (metric, fine), and
+percentage points (`pts`, a non-menu representation of `percentage` that shares
+percent's ×100 scale). A readout with no concept follows the dimension master.
+
+`time` is context-fixed: brew-day durations are minutes and fermentation is days.
+`hr` stays in the conversion table but is marked conversion-only; it is never a
+presentable rung. `CONVERSION_ONLY` in the units registry lists such units, and
+the coverage guard requires every artifact unit to be either a presentable rung
+or declared there.
+
+The display precedence is:
+
+```
+user concept/path key -> concept declaration -> registry pin
+  -> dimension master -> dimension default -> base unit
+```
+
+A pin is never a separate tier: it is the concept declaration or it does not
+exist. The stored value stays canonical; presentation never moves it.

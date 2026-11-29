@@ -8,7 +8,8 @@ import { resolveReference } from "../../engine/paths.js";
 import { nodeDimension, valueSpecOf } from "../../engine/units.js";
 import { registry } from "./index.js";
 import { steps } from "../steps.js";
-import { UNIT_DIMENSIONS, UNIT_SYMBOLS, unitDecimals } from "./units.js";
+import { resolvePresentation } from "./concepts.js";
+import { unitDecimals } from "./units.js";
 import { WATER_IONS } from "./water.js";
 
 const LABEL_WORDS = {
@@ -86,57 +87,35 @@ function taxonomyOf(artifact, path) {
   return taxonomy && artifact.taxonomies?.[taxonomy] ? taxonomy : null;
 }
 
-function unitSymbols(dimensionId) {
-  const entry = UNIT_DIMENSIONS.find((dim) => dim.id === dimensionId);
-  return new Map((entry?.units ?? []).map(([id, symbol]) => [symbol, id]));
-}
-
 function resolveUnit(artifact, dimensionId, spec, unitMode = {}, path = "") {
   const dim = artifact.dimensions?.[dimensionId];
   if (!dim) return null;
   // Identity dimensions are not quantities: `reference` values are ids and
   // `dimensionless` values have no unit to convert.
   if (dim.kind === "identity") return null;
-  const symbols = unitSymbols(dimensionId);
-  const valid = (candidate) => {
-    if (!candidate) return null;
-    if (candidate === dim.base_unit || candidate in (dim.units ?? {})) return candidate;
-    return symbols.get(candidate) ?? null;
-  };
-  // Same precedence the UI uses (views/producer/scalar.js): per-field override
-  // -> `displayUnit` pin -> master (dimension) pick -> dimension default ->
-  // base unit. A bare registry `unit` is the field's own unit metadata, not a
-  // display pin: pinning it here would freeze base units that the UI converts.
-  const fieldPick = valid(unitMode?.[path]);
-  if (fieldPick) return fieldPick;
-  const pinned = valid(spec.displayUnit);
-  if (pinned) return pinned;
-  const masterPick = valid(unitMode?.[dimensionId]);
-  if (masterPick) return masterPick;
-  const entry = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
-  return entry?.default ?? dim.base_unit;
+  return resolvePresentation({
+    path,
+    dimension: dimensionId,
+    unitMode,
+    displayUnit: spec.displayUnit,
+  }).unitId;
 }
 
 // The symbol the readout shows. `resolveUnit` returns an id, so a registry that
-// pins a bare symbol ("%" for ABV) has nowhere to live in the unit field; the
-// report needs it, or it prints the id ("5.6 pct").
-function resolveSymbol(artifact, dimensionId, unitId, spec) {
+// pins a bare symbol ("pts" for percentage points) has nowhere to live in the
+// unit field; the report needs the resolved symbol.
+function resolveSymbol(artifact, dimensionId, spec, path = "", unitMode = {}) {
   const dim = artifact.dimensions?.[dimensionId];
   if (!dim) return null;
   if (dim.kind === "identity") return null;
-  // A registry pin wins: the derate is percentage points, and the percentage
-  // dimension's registered symbol would print it as one.
   if (spec.symbol) return spec.symbol;
-  const fromUnit = UNIT_SYMBOLS[dimensionId]?.[unitId];
-  if (fromUnit) return fromUnit;
-  const symbols = unitSymbols(dimensionId);
-  for (const candidate of [spec.displayUnit, spec.unit]) {
-    if (!candidate) continue;
-    if (symbols.has(candidate)) return candidate;
-    const isUnitId = candidate === dim.base_unit || candidate in (dim.units ?? {});
-    if (!isUnitId) return candidate;
-  }
-  return unitId ?? null;
+  const presentation = resolvePresentation({
+    path,
+    dimension: dimensionId,
+    unitMode,
+    displayUnit: spec.displayUnit,
+  });
+  return presentation.symbol ?? presentation.unitId ?? null;
 }
 
 // Step rows carry readout labels the registry may not repeat ("− Grain
@@ -213,7 +192,7 @@ export function buildReportCatalog(artifact, unitMode = {}) {
       label: spec.label ?? stepLabels.get(path) ?? ionLabel(path) ?? humanize(path),
       dimension: dimension && artifact.dimensions?.[dimension] ? dimension : null,
       unit,
-      symbol: dimension ? resolveSymbol(artifact, dimension, unit, spec) : null,
+      symbol: dimension ? resolveSymbol(artifact, dimension, spec, path, unitMode) : null,
       decimals: spec.decimals ?? (dimension ? unitDecimals(dimension, unit) : null),
       step: spec.step ?? null,
       options: taxonomy ? [...artifact.taxonomies[taxonomy]] : null,

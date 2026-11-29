@@ -134,10 +134,10 @@ test("display units follow the mode: a registry unit is not a pin", () => {
   assert.equal(us.nodes["mash.strike_water_temp_c"].unit, "degF");
   assert.equal(us.nodes["batch.boil_off_rate_l_per_hr"].unit, "gal_per_hr");
 
-  // Deliberate pins stay put.
+  // Concepts own their units; a path with no concept follows the master.
   assert.equal(us.nodes["solver.water.mash_additions.gypsum_kg"].unit, "g");
   assert.equal(us.nodes["grist.trace_malts.mass_kg"].unit, "oz");
-  assert.equal(us.nodes["equipment.min_lgr_l_per_kg"].unit, "qt_per_lb");
+  assert.equal(us.nodes["equipment.min_lgr_l_per_kg"].unit, "L_per_kg");
 
   // The style envelope follows the gravity and colour modes too.
   const style = buildReportCatalog(artifact, { gravity: "SG", beer_color: "SRM" });

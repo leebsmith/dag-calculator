@@ -11,7 +11,7 @@ import { createSession } from "./session.js";
 import { resolveBoundarySeam } from "./boundarySeam.js";
 import { assertReferencePair, bootstrapIdentity, createReferenceCache } from "../store/referenceCache.js";
 import {
-  dropSugarRowPct, materializeSelections, migrateAttenuationDerate, migrateLegacyYeastCap,
+  dropSugarRowPct, materializeSelections, migrateAttenuationDerate, migrateDryHopMass, migrateLegacyYeastCap,
   migrateProcessNotes, seedFermenterIdentity, seedIdentityResiduals, seedSugarShareParts,
 } from "../store/batchMigrations.js";
 import { migrateChecklistCollections } from "../views/checklist/catalog.js";
@@ -42,6 +42,7 @@ import { createHopFormatters } from "../views/hopsLogic.js";
 import { registry, steps } from "../views/steps.js";
 import { fieldsets } from "../views/fieldsets.js";
 import { UNIT_DIMENSIONS, UNIT_GROUPS } from "../views/registry/units.js";
+import { conceptMenuGroups } from "../views/registry/concepts.js";
 import { createBoundaryRunner } from "./boundaryRunner.js";
 import { createFieldAttribution } from "./fieldAttribution.js";
 import { createFieldActions } from "./fieldActions.js";
@@ -129,8 +130,7 @@ export function createStepApp(options = {}) {
     fmt,
     readOnly: false,
     stepStatus: attribution.initialStepStatus,
-    unitDimensions: UNIT_DIMENSIONS,
-    unitGroups: UNIT_GROUPS,
+    unitDimensions: UNIT_DIMENSIONS, unitGroups: UNIT_GROUPS, conceptUnitGroups: conceptMenuGroups(),
     unitMode: ui.unitMode,
     unitsOpen: false,
     violationCount: 0,
@@ -196,7 +196,7 @@ export function createStepApp(options = {}) {
       const changed = [
         seeded, materialized, synced, migrated, migratedWhirlpool, migratedDryHopSchedule, fermenter,
         migratedChecklist.changed, migratedDerate, processNotes.changed, sugarParts,
-        migrateLegacyYeastCap({ session }), dropSugarRowPct({ engine: session.engine }),
+        migrateLegacyYeastCap({ session }), dropSugarRowPct({ engine: session.engine }), migrateDryHopMass({ engine: session.engine, artifact }),
       ].some(Boolean);
       if (remote) await this.solveNow();
       else this.compute();

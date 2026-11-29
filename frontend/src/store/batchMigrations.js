@@ -5,6 +5,7 @@
 import { identityDerivations } from "../views/seedDerivations.js";
 import { normalizeRangedYeast } from "../views/producer/yeastRows.js";
 import { EQUAL_SUGAR_PARTS } from "../views/producer/sugarAllocation.js";
+import { toBase } from "../engine/units.js";
 
 // A saved batch can author a positive sugar share while every row's parts are
 // still zero (rows predate the catalog's equal-weight default). The solver
@@ -136,6 +137,33 @@ export function seedIdentityResiduals({ identity, getRoot, setRoot }) {
     }
   }
   return changed;
+}
+
+const DRY_HOP_MASS_UNITS = new Set(["kg", "g", "oz", "lb"]);
+
+// Dry hops once stored a display quantity plus a unit enum. The row now stores a
+// canonical mass; convert any saved pair once and drop the retired fields.
+export function migrateDryHopMass({ engine, artifact }) {
+  const rows = engine.getAuthored("batch.dry_hops");
+  if (!Array.isArray(rows) || !rows.some((row) => row && Object.hasOwn(row, "quantity"))) {
+    return false;
+  }
+  engine.setCollection(
+    "batch.dry_hops",
+    rows.map((row) => {
+      if (!row || typeof row !== "object" || !Object.hasOwn(row, "quantity")) return row;
+      const quantity = Number(row.quantity);
+      const unit = row.unit ?? "g";
+      const mass = Number.isFinite(quantity) && DRY_HOP_MASS_UNITS.has(unit)
+        ? toBase(artifact, "mass", unit, quantity)
+        : null;
+      const next = { ...row, mass_kg: mass };
+      delete next.quantity;
+      delete next.unit;
+      return next;
+    })
+  );
+  return true;
 }
 
 // Copy every referenced component into the batch when it lacks a snapshot.

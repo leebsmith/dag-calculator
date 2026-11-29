@@ -357,8 +357,11 @@ plane. The ABV pin label takes the contour sample farthest from the batch
 marker, so the dot never sits inside the text.
 
 Fieldset-level figures (the plot, the vitals range, the target input, the
-conformance rows) follow the menu's dimension pick. A per-field unit override
-stays on its envelope row and does not move them.
+conformance rows) follow the dimension's family. A per-field or per-concept unit
+override stays on the rows it owns and does not move them. Concepts
+(`views/registry/concepts.js`) give hop masses, the bill, trace malts, doses and
+percentage points their own rung; a readout with no concept follows the dimension
+master.
 
 The plotted batch is the **solved** one, so the dot's projections are realized
 gravity, not the stored targets; the dormant targets are not drawn. Cycling the

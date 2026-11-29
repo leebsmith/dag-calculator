@@ -126,7 +126,7 @@ export function stylePlotModel({
   safestPoint,
   pin,
   target,
-  gravity = gravityDisplay("Plato"),
+  gravity = gravityDisplay(),
   band = null,
 }) {
   if (!Array.isArray(region) || region.length < 3 || !point || !safestPoint) return null;

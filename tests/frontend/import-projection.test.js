@@ -156,7 +156,7 @@ test("dry hops are masses with their duration, not IBU shares", () => {
   const state = projectImport({ payload: payload(), ledger: mapped(), catalog });
   const dry = state.collections["batch.dry_hops"];
   assert.equal(dry.length, 4);
-  assert.ok(dry.every((row) => row.quantity > 0 && row.unit === "g"));
+  assert.ok(dry.every((row) => row.mass_kg > 0));
 });
 
 test("the mash rest and the yeast become a row and a selection", () => {

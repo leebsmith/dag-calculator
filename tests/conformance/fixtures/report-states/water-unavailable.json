@@ -1374,17 +1374,10 @@
           "base": null,
           "dimension": null
         },
-        "quantity": {
-          "text": "1.0",
-          "number": "1.0",
-          "unit": null,
-          "base": null,
-          "dimension": null
-        },
-        "unit": {
-          "text": "oz",
-          "number": null,
-          "unit": null,
+        "mass": {
+          "text": "28.3 g",
+          "number": "28.3",
+          "unit": "g",
           "base": null,
           "dimension": null
         },

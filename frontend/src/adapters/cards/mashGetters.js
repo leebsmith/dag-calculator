@@ -3,6 +3,7 @@
 
 import * as mash from "../../views/mash.js";
 import { displayValue, nonlinearFns } from "../../views/producer.js";
+import { UNIT_SYMBOLS, masterUnit } from "../../views/registry/units.js";
 import {
   canonicalRestRows,
   isLgrBelowFloor,
@@ -13,7 +14,6 @@ import {
   temperatureLabel,
   thicknessLabel,
 } from "../../views/producer/mashRows.js";
-import { UNIT_SYMBOLS } from "../../views/registry/units.js";
 import { unitSymbol } from "../../utils.js";
 
 export function presetDescriptors({ getView }) {
@@ -63,7 +63,7 @@ export function timeDescriptors({ getView }) {
     temperatureUnit: {
       configurable: true,
       get() {
-        const unitId = getView().unitMode?.temperature ?? "degC";
+        const unitId = masterUnit(getView().unitMode, "temperature");
         return unitSymbol(UNIT_SYMBOLS, "temperature", unitId);
       },
     },
@@ -119,7 +119,7 @@ export function thicknessDescriptors({ artifact, engine, getView }) {
     mashThicknessUnitId: {
       configurable: true,
       get() {
-        return getView().unitMode?.mash_thickness ?? "L_per_kg";
+        return masterUnit(getView().unitMode, "mash_thickness");
       },
     },
     mashThicknessUnit: {

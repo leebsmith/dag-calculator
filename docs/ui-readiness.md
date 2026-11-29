@@ -71,7 +71,7 @@ the three scale pins the author is choosing between.
 | Values and dependencies | `frontend/src/engine/` | `get`, `setRoot`, `adjacency`, `dependents`, `topoOrder` |
 | Cause and effect | `frontend/src/engine/impact.js` | closure, boundary fan-out, identity attribution, valuation diff |
 | Field descriptors | `surface.generated.js` | kind, control, dimension, taxonomy, owner per path |
-| Presentation copy | `data/labels.json`, `registry/units.js` | labels, hints, display units, precision |
+| Presentation copy | `data/labels.json`, `registry/units.js`, `registry/concepts.js` | labels, hints, display units, families/rungs, concept declarations, precision |
 | Failure wording | `registry/findings.js` | relation label, message, severity |
 | Solve order | `topoOrder` filtered to boundaries | batch, then hops and water in parallel |
 | State shape | `store/snapshot.js` | roots, collections, selections, identity; draft schema v4 |

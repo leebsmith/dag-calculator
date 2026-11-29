@@ -12,7 +12,7 @@ import { context, groups, panelPaths, strip } from "../../frontend/src/views/pan
 import { surfaceManifest } from "../../frontend/src/views/registry/surface.generated.js";
 import { artifact, read } from "./util.js";
 import { dimensionOf } from "../../frontend/src/views/registry/catalog.js";
-import { UNIT_DIMENSIONS } from "../../frontend/src/views/registry/units.js";
+import { resolvePresentation } from "../../frontend/src/views/registry/concepts.js";
 
 const PANEL = "frontend/src/partials/wall-panel.html";
 const EQUIPMENT_TYP = "backend/app/templates/sections/equipment.typ";
@@ -111,34 +111,25 @@ test("the groups are one exclusive accordion", () => {
   assert.deepEqual(names, ["panel-groups"]);
 });
 
-test("every water addition declares a small unit its dimension has", () => {
+test("every water addition resolves to its small unit", () => {
   const water = groups.find((group) => group.id === "water");
   const additions = water.rows.filter((row) => /additions\..*_(kg|l)$/.test(row.path));
   assert.equal(additions.length, 4, "a water addition row is missing from the group");
 
   for (const row of additions) {
     const expected = row.path.endsWith("_kg") ? "g" : "ml";
-    assert.equal(row.unit, expected, `${row.path} must display in ${expected}`);
     const dimension = dimensionOf(artifact(), row.path);
-    const dim = UNIT_DIMENSIONS.find((entry) => entry.id === dimension);
-    assert.ok(
-      dim?.units.some(([id]) => id === row.unit),
-      `${row.path} has no "${row.unit}" in dimension "${dimension}"`
-    );
+    const presentation = resolvePresentation({ path: row.path, dimension, unitMode: {} });
+    assert.equal(presentation.unitId, expected, `${row.path} must resolve to ${expected}`);
   }
 });
 
-test("dose rows carry their small unit", () => {
+test("dose rows are hidden when zero", () => {
   const water = groups.find((group) => group.id === "water");
-  const doses = water.rows.filter((row) => row.unit);
+  const doses = water.rows.filter((row) => row.hideZero);
   assert.deepEqual(
-    doses.map((row) => [row.path.split(".").pop(), row.unit]),
-    [
-      ["gypsum_kg", "g"],
-      ["cacl2_kg", "g"],
-      ["acid_l", "ml"],
-      ["acid_l", "ml"],
-    ]
+    doses.map((row) => row.path.split(".").pop()),
+    ["gypsum_kg", "cacl2_kg", "acid_l", "acid_l"]
   );
 });
 

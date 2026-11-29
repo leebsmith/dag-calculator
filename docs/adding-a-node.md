@@ -43,7 +43,7 @@ doesn't exist yet, add it to its section of `data/artifact.json`:
 "default_whirlpool_time_min": { "value": 0, "dimension": "time" },
 
 // taxonomies: { "id": [ "value", … ] }
-"hop_unit": [ "oz", "g", "ml" ],
+"hop_product_form": [ "t90_pellet", "flowable_extract", "lupulin_pellet", "whole_cone" ],
 
 // functions:  { "id": { "params": […], "returns": …, "body": "<Jexl>" } }
 // dimensions: { "id": { "base_unit": …, "kind": …, "units": {…} } }

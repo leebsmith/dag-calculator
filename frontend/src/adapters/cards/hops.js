@@ -9,6 +9,7 @@ import {
 import { createCoolingCurvePicker, KEYS as coolingCurveKeys } from "./hopsCoolingCurve.js";
 import { MEMBER_KEYS as hopEditorFieldKeys } from "./hopEditorFields.js";
 import { HOP_NODES as N, WHIRLPOOL_ROW_DEFAULTS } from "../../views/registry/hops.js";
+import { resolvePresentation } from "../../views/registry/concepts.js";
 import { hopSectionState } from "../../views/producer/hopSections.js";
 import {
   hopAlphaInputValue, hopAlphaLabel, hopBoilPctLabel, hopFormLabel, hopIbuLabel,
@@ -123,10 +124,9 @@ function catalogFormActions({ getView }) {
       const view = getView();
       view.whirlpoolHelpOpen = !view.whirlpoolHelpOpen;
     },
-
     toggleHopMassUnit() {
       const view = getView();
-      const inherited = view.unitMode?.mass ?? "g";
+      const inherited = resolvePresentation({ path: N.totalMass, dimension: "mass", unitMode: view.unitMode }).unitId;
       const next = cycleUnit(HOP_MASS_UNITS, view.hopMassUnit);
       view.setFieldUnit(HOP_MASS_KEY, next === inherited ? null : next);
     },

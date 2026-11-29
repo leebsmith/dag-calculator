@@ -14,10 +14,5 @@ export const DRY_HOP_VALUE_LABELS = {
     t90_pellet: "T-90 pellet",
     lupulin_pellet: "Lupulin concentrate",
   },
-  hop_unit: {
-    oz: "oz",
-    g: "g",
-    ml: "ml",
-  },
 };
 

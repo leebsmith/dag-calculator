@@ -137,7 +137,7 @@ const GRAMMAR_COMPLEXITY = {
   "engine/styleConformance.js": 18,
   "engine/validate.js": 21,
   "views/producer/projection.js": 29,
-  "views/producer/scalar.js": 21,
+  "views/producer/scalar.js": 16,
   "views/producer/table.js": 17,
   "views/registry/catalog.js": 29,
   "views/registry/presentation.js": 14,
@@ -205,7 +205,7 @@ const FILE_LINE_PINS = {
   "engine/validate.js": 541,
   "store/persistence.js": 412,
   "store/recipes.js": 467,
-  "views/producer/reportFormat.js": 410,
+  "views/producer/reportFormat.js": 409,
 };
 
 const SCRIPT_COMPLEXITY = {

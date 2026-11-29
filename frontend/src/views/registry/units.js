@@ -15,7 +15,7 @@
 export const UNIT_DIMENSIONS = [
   { id: "temperature", group: "Base", label: "Temperature", units: [["degC", "°C", 1], ["degF", "°F", 1]] },
   { id: "temperature_delta", group: "Base", label: "Temperature Δ", units: [["dC", "Δ°C", 1], ["dF", "Δ°F", 1]] },
-  { id: "time", group: "Base", label: "Time", units: [["min", "min", 0], ["hr", "hr", 1], ["day", "day", 1]] },
+  { id: "time", group: "Base", label: "Time", units: [["min", "min", 0], ["day", "day", 1]] },
   { id: "volume", group: "Base", label: "Volume", units: [["L", "L", 1], ["gal", "gal", 1], ["qt", "qt", 1], ["ml", "mL", 1]] },
   { id: "mass", group: "Base", label: "Mass", units: [["kg", "kg"], ["lb", "lb", 2], ["oz", "oz", 2], ["g", "g", 1]] },
   { id: "gravity", group: "Base", label: "Gravity", default: "Plato", units: [["SG", "SG", 3], ["Plato", "°P", 1]] },
@@ -67,27 +67,180 @@ export const DIMENSION_DECIMALS = {
 export function unitDecimals(dimensionId, unitId) {
   const dim = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
   const unit = dim?.units.find(([id]) => id === unitId);
-  return unit?.[2] ?? dim?.decimals ?? DIMENSION_DECIMALS[dimensionId] ?? null;
+  return (
+    unit?.[2] ??
+    CONVERSION_ONLY_DECIMALS[dimensionId]?.[unitId] ??
+    dim?.decimals ??
+    DIMENSION_DECIMALS[dimensionId] ??
+    null
+  );
 }
 
-// The menu's dimension pick, ignoring per-field overrides and registry pins.
-// Readouts that are not fields (the conformance rows, the plot axes) follow the
-// master choice, so one control governs the whole card.
+function familyMaster(dimensionId, families, picked, dim) {
+  if (!families || typeof picked !== "string" || !(picked in families)) return null;
+  return (
+    rungUnit(dimensionId, picked, "coarse") ??
+    rungUnit(dimensionId, picked, "fine") ??
+    dim?.default ??
+    dim?.units?.[0]?.[0] ??
+    null
+  );
+}
+
+// The menu's choice, ignoring per-concept overrides. A family dimension stores
+// the family id and resolves to its coarse rung; a representation or context
+// dimension stores a unit id. Readouts that are not fields follow this master.
 export function masterUnit(unitMode, dimensionId) {
   const dim = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
   const picked = unitMode?.[dimensionId];
-  if (typeof picked === "string" && dim?.units.some(([id]) => id === picked)) return picked;
+  const byFamily = familyMaster(dimensionId, UNIT_FAMILIES[dimensionId], picked, dim);
+  if (byFamily) return byFamily;
+  if (typeof picked === "string" && dim?.units.some(([id]) => id === picked)) {
+    return picked;
+  }
   return dim?.default ?? dim?.units?.[0]?.[0] ?? null;
 }
 
-// UNIT_DIMENSIONS grouped for the master menu's columns, preserving order.
+// Families: the two-axis presentation model. Each dimension that has a system
+// axis declares one ladder per family, ordered fine -> coarse. A concept names a
+// rung role ("fine" / "coarse"), never a raw unit, so it cannot become a
+// cross-system exception when the master changes.
+//
+// Rungs are `[id, symbol, decimals?]`, the same shape as UNIT_DIMENSIONS.
+export const UNIT_FAMILIES = {
+  mass: {
+    metric: { label: "Metric", rungs: [["g", "g", 1], ["kg", "kg"]] },
+    imperial: { label: "Imperial", rungs: [["oz", "oz", 2], ["lb", "lb", 2]] },
+  },
+  volume: {
+    metric: { label: "Metric", rungs: [["ml", "mL", 1], ["L", "L", 1]] },
+    imperial: { label: "Imperial", rungs: [["qt", "qt", 1], ["gal", "gal", 1]] },
+  },
+  temperature: {
+    metric: { label: "Metric", rungs: [["degC", "°C", 1]] },
+    imperial: { label: "Imperial", rungs: [["degF", "°F", 1]] },
+  },
+  temperature_delta: {
+    metric: { label: "Metric", rungs: [["dC", "Δ°C", 1]] },
+    imperial: { label: "Imperial", rungs: [["dF", "Δ°F", 1]] },
+  },
+  temperature_delta_per_time: {
+    metric: { label: "Metric", rungs: [["dC_per_min", "°C/min", 2]] },
+    imperial: { label: "Imperial", rungs: [["dF_per_min", "°F/min", 2]] },
+  },
+  volume_per_time: {
+    metric: { label: "Metric", rungs: [["L_per_hr", "L/hr"]] },
+    imperial: { label: "Imperial", rungs: [["gal_per_hr", "gal/hr"]] },
+  },
+  specific_heat: {
+    metric: { label: "Metric", rungs: [["kcal_per_kg_degC", "kcal/(kg·°C)"]] },
+    imperial: { label: "Imperial", rungs: [["btu_per_lb_degF", "BTU/(lb·°F)"]] },
+  },
+  mash_thickness: {
+    metric: { label: "Metric", rungs: [["L_per_kg", "L/kg"]] },
+    imperial: { label: "Imperial", rungs: [["qt_per_lb", "qt/lb"]] },
+  },
+  extract_yield: {
+    metric: { label: "Metric", rungs: [["L_deg_per_kg", "L·°/kg"]] },
+    imperial: { label: "Imperial", rungs: [["gal_deg_per_lb", "gal·°/lb"]] },
+  },
+  total_extract: {
+    metric: { label: "Metric", rungs: [["L_deg", "L·°"]] },
+    imperial: { label: "Imperial", rungs: [["gal_pts", "gal·pts"]] },
+  },
+};
+
+// Non-menu representations: a concept may select one, but the Units menu never
+// lists it. `pts` shares percent's x100 scale; it differs in referent, not in
+// factor, so it is not a third scale.
+export const UNIT_REPRESENTATIONS = {
+  percentage: {
+    pts: { unit: "pct", symbol: "pts", decimals: 1 },
+  },
+};
+
+// Artifact units that convert but are never offered as a presentable rung.
+export const CONVERSION_ONLY = {
+  time: ["hr"],
+};
+
+// Precision for conversion-only units, kept beside the presentation table so a
+// unit that is convertible but not selectable still has a digit policy.
+export const CONVERSION_ONLY_DECIMALS = {
+  time: { hr: 1 },
+};
+
+export function familyOfUnit(dimensionId, unitId) {
+  const families = UNIT_FAMILIES[dimensionId];
+  if (!families || !unitId) return null;
+  for (const [familyId, family] of Object.entries(families)) {
+    if (family.rungs.some(([id]) => id === unitId)) return familyId;
+  }
+  return null;
+}
+
+export function defaultFamily(dimensionId) {
+  const dim = UNIT_DIMENSIONS.find((entry) => entry.id === dimensionId);
+  const first = dim?.default ?? dim?.units?.[0]?.[0];
+  return (
+    familyOfUnit(dimensionId, first) ??
+    Object.keys(UNIT_FAMILIES[dimensionId] ?? {})[0] ??
+    null
+  );
+}
+
+// The unit a rung role names in a family. A one-rung family ignores the role, so
+// a derived dimension's single metric/imperial unit is still reachable.
+export function rungUnit(dimensionId, familyId, role) {
+  const family = UNIT_FAMILIES[dimensionId]?.[familyId];
+  const rungs = family?.rungs ?? [];
+  if (rungs.length === 0) return null;
+  if (role === "fine") return rungs[0][0];
+  if (role === "coarse") return rungs[rungs.length - 1][0];
+  return null;
+}
+
+// What the Units menu offers for one dimension: families where a system axis
+// exists, otherwise the parallel representations or the rung itself (time).
+export function menuChoices(dimensionId) {
+  const families = UNIT_FAMILIES[dimensionId];
+  if (families) {
+    return Object.entries(families).map(([value, family]) => ({
+      value,
+      label: family.label,
+    }));
+  }
+  const dim = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
+  return (dim?.units ?? []).map(([value, label]) => ({ value, label }));
+}
+
+export function menuDefault(dimensionId) {
+  if (UNIT_FAMILIES[dimensionId]) return defaultFamily(dimensionId);
+  const dim = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
+  return dim?.default ?? dim?.units?.[0]?.[0] ?? null;
+}
+
+export function isValidPick(dimensionId, value) {
+  if (typeof value !== "string") return false;
+  if (UNIT_FAMILIES[dimensionId] && value in UNIT_FAMILIES[dimensionId]) return true;
+  const dim = UNIT_DIMENSIONS.find((d) => d.id === dimensionId);
+  return Boolean(dim?.units.some(([id]) => id === value));
+}
+
+// UNIT_DIMENSIONS grouped for the master menu's columns, preserving order. Each
+// entry carries the choices the menu renders and the default it shows when the
+// user has not picked one.
 export const UNIT_GROUPS = (() => {
   const groups = new Map();
   for (const dim of UNIT_DIMENSIONS) {
     if (dim.hidden) continue;
     const key = dim.group ?? "Other";
     if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(dim);
+    groups.get(key).push({
+      ...dim,
+      choices: menuChoices(dim.id),
+      defaultChoice: menuDefault(dim.id),
+    });
   }
   return [...groups].map(([label, dims]) => ({ label, dims }));
 })();

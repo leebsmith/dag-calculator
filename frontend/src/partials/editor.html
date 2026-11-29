@@ -53,17 +53,35 @@
                                 <select
                                   class="form-select"
                                   :id="'unit-' + d.id"
-                                  :value="unitMode[d.id] || d.default || d.units[0][0]"
+                                  :value="unitMode[d.id] || d.defaultChoice"
                                   @change="setUnit(d.id, $event.target.value)"
                                 >
-                                  <template x-for="u in d.units" :key="u[0]">
-                                    <option :value="u[0]" :selected="u[0] === (unitMode[d.id] || d.default || d.units[0][0])" x-text="u[1]"></option>
+                                  <template x-for="u in d.choices" :key="u.value">
+                                    <option :value="u.value" :selected="u.value === (unitMode[d.id] || d.defaultChoice)" x-text="u.label"></option>
                                   </template>
                                 </select>
                               </div>
                             </template>
                           </div>
                         </template>
+                        <div class="unit-col">
+                          <span class="unit-col-title">Concepts</span>
+                          <template x-for="c in conceptUnitGroups" :key="c.key">
+                            <div class="unit-row">
+                              <label class="form-label" :for="'concept-' + c.key" x-text="c.label"></label>
+                              <select
+                                class="form-select"
+                                :id="'concept-' + c.key"
+                                :value="conceptUnitValue(c.key)"
+                                @change="setFieldUnit(c.key, $event.target.value)"
+                              >
+                                <template x-for="u in c.choices" :key="u.value">
+                                  <option :value="u.value" :selected="u.value === conceptUnitValue(c.key)" x-text="u.label"></option>
+                                </template>
+                              </select>
+                            </div>
+                          </template>
+                        </div>
                       </div>
                       <div class="unit-reset">
                         <button type="button" class="btn-link text-xs" @click="resetUnits()">

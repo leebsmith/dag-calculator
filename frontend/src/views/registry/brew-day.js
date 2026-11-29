@@ -39,7 +39,7 @@ export const BREW_DAY_NODES = {
   restDuration: "mash.rests.duration_min",
   whirlpoolAddition: "batch.whirlpool_hops.addition_at_min",
   whirlpoolTemp: "batch.whirlpool_hops.initial_temp_c",
-  dryHopQuantity: "batch.dry_hops.quantity",
+  dryHopMass: "batch.dry_hops.mass_kg",
   mashAdditions: "solver.water.mash_additions",
   waterBoundary: "solver.water",
   hopBoundary: "solver.hops",

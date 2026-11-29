@@ -49,12 +49,10 @@ test("the dry-hop inspector keeps the identity fields and notes", () => {
 
   assert.deepEqual(
     config.schema.map((field) => field.id),
-    ["dry-hop-row-variety", "dry-hop-row-type", "dry-hop-row-quantity", "dry-hop-row-unit", "dry-hop-row-notes"]
+    ["dry-hop-row-variety", "dry-hop-row-type", "dry-hop-row-notes"]
   );
 
-  config.onChange(config.schema[2], "100");
-  assert.deepEqual(context.calls.at(-1), ["number", 4, "quantity", "100"]);
-  config.onChange(config.schema[4], "citrus");
+  config.onChange(config.schema[2], "citrus");
   assert.deepEqual(context.calls.at(-1), ["field", 4, "notes", "citrus"]);
 });
 

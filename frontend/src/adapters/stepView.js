@@ -77,7 +77,7 @@ export function createStepView({
       observability.reportError("stepView.findingOperand", err);
       value = undefined;
     }
-    return { value, dimension: dimensionOf(artifact, path) };
+    return { path, value, dimension: dimensionOf(artifact, path) };
   }
 
   // The rig the equipment constants came from, shown above the grouped readouts.
@@ -95,7 +95,7 @@ export function createStepView({
 
   function readConstant(name) {
     const spec = artifact.constants?.[name];
-    return { value: spec?.value, dimension: spec?.dimension ?? null };
+    return { path: name, value: spec?.value, dimension: spec?.dimension ?? null };
   }
 
   function computeFindings(engine, relations) {

@@ -9,11 +9,14 @@ const artifact = loadArtifact();
 test("sanitizeUnitMode keeps valid keys and drops stale ones", () => {
   const out = sanitizeUnitMode(artifact, {
     temperature: "degF",                                     // valid dimension + unit
+    mass: "imperial",                                        // valid dimension + family
+    temperature_delta: "imperial",                           // valid dimension + family
     mash_thickness: "qt_per_lb",                             // valid (newly toggleable) dimension
     "mash.grain_temp_c": "degC",                             // valid field override
     "solver.batch.mash_thickness_l_per_kg": "qt_per_lb",     // valid dotted field
     "equipment.mash_tun_mass_kg": "lb",                      // valid selection field (mass)
     "hop.mass": "lb",                                        // card-level presentation override
+    "concept.bill": "lb",                                    // concept-level presentation override
     nonexistent_dim: "x",                                    // unknown dimension -> dropped
     "mash.nope": "degF",                                     // unknown field -> dropped
     "batch.target_abv": "gal",                               // valid field, invalid unit -> dropped
@@ -22,11 +25,14 @@ test("sanitizeUnitMode keeps valid keys and drops stale ones", () => {
   });
 
   assert.equal(out.temperature, "degF");
+  assert.equal(out.mass, "imperial");
+  assert.equal(out.temperature_delta, "imperial");
   assert.equal(out.mash_thickness, "qt_per_lb");
   assert.equal(out["mash.grain_temp_c"], "degC");
   assert.equal(out["solver.batch.mash_thickness_l_per_kg"], "qt_per_lb");
   assert.equal(out["equipment.mash_tun_mass_kg"], "lb");
   assert.equal(out["hop.mass"], "lb");
+  assert.equal(out["concept.bill"], "lb");
   for (const key of ["nonexistent_dim", "mash.nope", "batch.target_abv", "volume", "batch.topology"]) {
     assert.ok(!(key in out), `expected "${key}" to be dropped`);
   }
@@ -45,7 +51,7 @@ test("load/save roundtrip through localStorage (schema-version stamped)", () => 
     assert.equal(loaded.temperature, "degF");
     assert.equal(loaded["mash.grain_temp_c"], "degC");
 
-    const raw = JSON.parse(store.get("brew_unit_preferences"));
+    const raw = JSON.parse(store.get("brew_unit_preferences_v2"));
     assert.equal(raw.schema_version, artifact.schema_version);
   } finally {
     delete globalThis.localStorage;
@@ -74,7 +80,7 @@ test("sanitizeUnitMode rejects non-object input and non-string units", () => {
 
 test("preferences from an older artifact version are dropped", () => {
   globalThis.localStorage = fakeStorage({
-    brew_unit_preferences: JSON.stringify({
+    brew_unit_preferences_v2: JSON.stringify({
       schema_version: (artifact.schema_version ?? 2) - 1,
       unitMode: { temperature: "degF" },
     }),
@@ -87,7 +93,7 @@ test("preferences from an older artifact version are dropped", () => {
 });
 
 test("corrupt stored preferences fall back to empty", () => {
-  globalThis.localStorage = fakeStorage({ brew_unit_preferences: "{not json" });
+  globalThis.localStorage = fakeStorage({ brew_unit_preferences_v2: "{not json" });
   try {
     assert.deepEqual(loadUnitMode(artifact), {});
   } finally {
@@ -97,12 +103,12 @@ test("corrupt stored preferences fall back to empty", () => {
 
 test("clearUnitMode removes the stored preferences", () => {
   const storage = fakeStorage({
-    brew_unit_preferences: JSON.stringify({ schema_version: artifact.schema_version, unitMode: {} }),
+    brew_unit_preferences_v2: JSON.stringify({ schema_version: artifact.schema_version, unitMode: {} }),
   });
   globalThis.localStorage = storage;
   try {
     assert.deepEqual(clearUnitMode(), {});
-    assert.equal(storage.store.has("brew_unit_preferences"), false);
+    assert.equal(storage.store.has("brew_unit_preferences_v2"), false);
   } finally {
     delete globalThis.localStorage;
   }

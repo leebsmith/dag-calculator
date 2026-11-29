@@ -48,21 +48,19 @@ test("the dry-hop prescription prints the schedule sentences", () => {
     get: () => [
       {
         variety: "Mosaic",
-        quantity: 28,
-        unit: "g",
+        mass_kg: 0.028,
         application: { kind: "event", event: "high_krausen" },
         contact: { kind: "until", instant: { kind: "event", event: "terminal_gravity" } },
       },
       {
         variety: "Citra",
-        quantity: 56,
-        unit: "g",
+        mass_kg: 0.056,
         application: { kind: "day", day: 3 },
         contact: { kind: "open" },
       },
     ],
   };
-  const fmt = { field: (_, value) => String(value) };
+  const fmt = { field: (_, value) => `${Math.round(value * 1000)} g` };
 
   assert.equal(
     providerText("dryHopSchedule", { engine, fmt }),
