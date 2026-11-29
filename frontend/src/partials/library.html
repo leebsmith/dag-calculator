@@ -1,4 +1,4 @@
-<div class="sheet-overlay" @keydown.escape.window="closeLibrary()">
+<div class="sheet-overlay" @keydown.escape.window="handleLibraryEscape()">
   <section
     class="sheet sheet--library"
     role="dialog"
@@ -94,19 +94,101 @@
           existing declaration before they are edited.
         </p>
 
-        <section class="region region--divided">
+        <template x-if="libraryInspect">
+          <section class="card-section" aria-labelledby="library-inspector-title">
+            <div class="library-inspector-header">
+              <div>
+                <h3
+                  class="region-title"
+                  id="library-inspector-title"
+                  tabindex="-1"
+                  x-init="$el.focus()"
+                  x-text="libraryInspectTitle"
+                ></h3>
+                <div class="text-xs text-muted" x-text="libraryInspectMeta"></div>
+                <div
+                  class="text-xs text-muted"
+                  x-show="libraryInspectLineage"
+                  x-text="libraryInspectLineage"
+                ></div>
+              </div>
+              <div class="catalog-item-actions">
+                <span
+                  class="status-badge status-badge-info text-xs"
+                  x-show="libraryInspectSeeded"
+                >seed</span>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  x-show="libraryInspectCanFork"
+                  @click="forkLibraryItem(libraryInspect.item)"
+                >Fork</button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  x-show="libraryInspectCanClone"
+                  @click="cloneLibraryItem(libraryInspect.item)"
+                >Clone</button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  x-show="libraryInspectCanDelete"
+                  @click="deleteLibraryItem(libraryInspectId)"
+                >Delete</button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  @click="closeLibraryInspector()"
+                >Close</button>
+              </div>
+            </div>
+            <template x-for="group in libraryInspectFields" :key="group.id">
+              <section>
+                <h4 class="group-title" x-text="group.title"></h4>
+                <dl class="panel-facts-list" x-show="!group.prose">
+                  <template x-for="entry in group.entries" :key="entry.field">
+                    <div class="panel-fact">
+                      <dt x-text="entry.label"></dt>
+                      <dd class="tabular-nums" x-text="entry.value"></dd>
+                    </div>
+                  </template>
+                </dl>
+                <dl class="library-inspector-prose" x-show="group.prose">
+                  <template x-for="entry in group.entries" :key="entry.field">
+                    <div>
+                      <dt x-text="entry.label"></dt>
+                      <dd><p x-text="entry.value"></p></dd>
+                    </div>
+                  </template>
+                </dl>
+              </section>
+            </template>
+          </section>
+        </template>
+
+        <section class="region region--divided" id="library-source-records" tabindex="-1">
           <h3 class="region-title">Your records</h3>
           <div class="library-records">
             <template x-for="item in libraryRecords" :key="libraryItemId(item)">
               <div class="catalog-item-card">
                 <div>
-                  <div class="catalog-item-name" x-text="libraryItemTitle(item)"></div>
+                  <button
+                    type="button"
+                    class="library-item-title"
+                    @click="inspectLibraryItem(item)"
+                    x-text="libraryItemTitle(item)"
+                  ></button>
                   <div
                     class="text-xs text-muted"
                     x-text="item.forked_from_name ? libraryItemId(item) + ' · forked from ' + item.forked_from_name : libraryItemId(item)"
                   ></div>
                 </div>
                 <div class="catalog-item-actions">
+                  <button
+                    type="button"
+                    class="btn-outline btn-sm"
+                    @click="inspectLibraryItem(item)"
+                  >Inspect</button>
                   <button
                     type="button"
                     class="btn-outline btn-sm"
@@ -140,8 +222,18 @@
           <div class="library-records">
             <template x-for="item in librarySeedItems" :key="libraryItemId(item)">
               <div class="catalog-item-card is-readonly">
-                <span class="catalog-item-name" x-text="librarySeedItemTitle(item)"></span>
+                <button
+                  type="button"
+                  class="library-item-title"
+                  @click="inspectLibraryItem(item, { seeded: true })"
+                  x-text="librarySeedItemTitle(item)"
+                ></button>
                 <span class="catalog-item-actions">
+                  <button
+                    type="button"
+                    class="btn-outline btn-sm"
+                    @click="inspectLibraryItem(item, { seeded: true })"
+                  >Inspect</button>
                   <button
                     type="button"
                     class="btn-outline btn-sm"
@@ -292,7 +384,7 @@
       </div>
     </template>
 
-    <template x-if="libraryDraft">
+    <template x-if="libraryDraft && !libraryInspect">
       <div
         class="library-editor"
         x-data="formBuilder" data-schema="libraryEditorFields"

@@ -4,11 +4,11 @@ Generated from `frontend/src/adapters/installers.js` — do not edit by hand.
 Re-sync after any installer change: `node scripts/emit-ownership-index.mjs`.
 The full member table is on demand: `node scripts/emit-ownership-index.mjs --full`.
 
-- Declared members: **893** (626 enumerable, 267 hidden)
+- Declared members: **918** (644 enumerable, 274 hidden)
 - Installers: **24**
 - Card partials: **26**
 - Installers reading another installer's key: **17 of 24**
-- Cross-owner keys declared in `SHARED`: **53**
+- Cross-owner keys declared in `SHARED`: **56**
 
 ## Installers
 
@@ -22,20 +22,20 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 | `draftEditor` | `frontend/src/adapters/draftEditor.js` | 79 | 0 | 0 |
 | `unitActions` | `frontend/src/adapters/unitActions.js` | 7 | 0 | 0 |
 | `snapshot` | `frontend/src/store/snapshot.js` | 7 | 0 | 0 |
-| `libraryUi` | `frontend/src/adapters/libraryUi.js`, `frontend/src/adapters/libraryFields.js`, `frontend/src/adapters/libraryListEditor.js`, `frontend/src/adapters/libraryComposition.js` | 65 | 0 | 0 |
+| `libraryUi` | `frontend/src/adapters/libraryUi.js`, `frontend/src/adapters/libraryFields.js`, `frontend/src/adapters/libraryListEditor.js`, `frontend/src/adapters/libraryComposition.js` | 79 | 0 | 0 |
 | `yeast` | `frontend/src/adapters/cards/yeast.js` | 51 | 2 | 0 |
 | `styleDeclaration` | `frontend/src/adapters/cards/style/declaration.js` | 7 | 1 | 3 |
 | `styleNavigator` | `frontend/src/adapters/cards/style/navigator.js` | 28 | 1 | 6 |
 | `styleTargets` | `frontend/src/adapters/cards/style/targets.js`, `frontend/src/adapters/cards/style/styleTargetGetters.js`, `frontend/src/adapters/cards/style/targetFields.js` | 50 | 1 | 11 |
 | `styleConformance` | `frontend/src/adapters/cards/style/conformance.js` | 4 | 1 | 3 |
-| `hop` | `frontend/src/adapters/cards/hops.js`, `frontend/src/adapters/cards/hopGetters.js`, `frontend/src/adapters/cards/hopsCoolingCurve.js`, `frontend/src/adapters/cards/hopsStrategy.js`, `frontend/src/adapters/cards/hopAllocation.js`, `frontend/src/adapters/cards/hopEditorFields.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 174 | 4 | 20 |
+| `hop` | `frontend/src/adapters/cards/hops.js`, `frontend/src/adapters/cards/hopGetters.js`, `frontend/src/adapters/cards/hopsCoolingCurve.js`, `frontend/src/adapters/cards/hopsStrategy.js`, `frontend/src/adapters/cards/hopAllocation.js`, `frontend/src/adapters/cards/hopEditorFields.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 176 | 5 | 20 |
 | `proseFields` | `frontend/src/adapters/cards/proseFields.js` | 9 | 1 | 2 |
-| `lateAdditions` | `frontend/src/adapters/cards/late-additions.js`, `frontend/src/adapters/cards/lateAdditionGetters.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 68 | 2 | 20 |
-| `traceMalts` | `frontend/src/adapters/cards/trace-malts.js`, `frontend/src/adapters/cards/traceEditor.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 49 | 2 | 20 |
-| `malt` | `frontend/src/adapters/cards/malt.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 56 | 2 | 18 |
+| `lateAdditions` | `frontend/src/adapters/cards/late-additions.js`, `frontend/src/adapters/cards/lateAdditionGetters.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 68 | 2 | 23 |
+| `traceMalts` | `frontend/src/adapters/cards/trace-malts.js`, `frontend/src/adapters/cards/traceEditor.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 52 | 2 | 21 |
+| `malt` | `frontend/src/adapters/cards/malt.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 59 | 2 | 19 |
 | `mash` | `frontend/src/adapters/cards/mash.js`, `frontend/src/adapters/cards/mashGetters.js` | 53 | 2 | 4 |
 | `brewDay` | `frontend/src/adapters/cards/brew-day.js` | 15 | 1 | 1 |
-| `dryHops` | `frontend/src/adapters/cards/dry-hops.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 86 | 2 | 13 |
+| `dryHops` | `frontend/src/adapters/cards/dry-hops.js`, `frontend/src/adapters/cards/catalogDraft.js`, `frontend/src/adapters/cards/catalogDraftGetters.js` | 89 | 2 | 14 |
 | `water` | `frontend/src/adapters/cards/water.js`, `frontend/src/adapters/cards/waterCardActions.js` | 28 | 2 | 6 |
 | `modalFocus` | `frontend/src/adapters/modalFocus.js` | 2 | 0 | 0 |
 
@@ -45,6 +45,8 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 |---|---|---|---|
 | `activeScaleTarget` | `styleTargets` | `styleNavigator` | the style navigator reads the target selection the target card owns |
 | `addDraftRow` | `draftEditor` | `hop`, `lateAdditions`, `malt`, `traceMalts`, `dryHops` | the catalog draft mixin delegates to the shared draft editor lifecycle |
+| `billMassCustomized` | `malt` | `lateAdditions` | the sugar section repeats the bill mass control owned by the major-grist card |
+| `billMassUnit` | `malt` | `lateAdditions` | the sugar section repeats the bill mass control owned by the major-grist card |
 | `boilHopTableConfig` | `tableConfigs` | `hop` | the hops partial binds the shared boil-hop table config |
 | `clearInputDraft` | `fieldActions` | `styleTargets`, `water` | shared text-input draft: every card edits a field through the one input map |
 | `closeDraft` | `draftEditor` | `hop`, `lateAdditions`, `malt`, `traceMalts`, `dryHops` | the catalog draft mixin delegates to the shared draft editor lifecycle |
@@ -82,7 +84,7 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 | `scalePinLabel` | `styleTargets` | `lateAdditions` | the late-addition card reads the scale pin to preview its dose |
 | `selectWaterTarget` | `water` | `fieldActions` | the generic card shell renders the water target selector |
 | `setColorField` | `draftEditor` | `malt`, `traceMalts` | the malt editors reuse the draft editor's colour and field helpers |
-| `setFieldUnit` | `unitActions` | `hop` | unit toggling is shared between the hop card and the generic card shell |
+| `setFieldUnit` | `unitActions` | `hop`, `malt`, `traceMalts`, `dryHops` | unit toggling is shared between the concept badges and the generic card shell |
 | `setHopAllocationMode` | `fieldActions` | `styleDeclaration`, `styleNavigator`, `styleConformance`, `styleTargets` | the targets band select drives the hop allocation root |
 | `setInputDraft` | `fieldActions` | `styleTargets`, `water` | shared text-input draft: every card edits a field through the one input map |
 | `setMaltField` | `draftEditor` | `hop`, `malt`, `traceMalts` | the malt editors reuse the draft editor's colour and field helpers |
@@ -90,6 +92,7 @@ The full member table is on demand: `node scripts/emit-ownership-index.mjs --ful
 | `styleGravityDisplay` | `styleNavigator` | `styleTargets` | the pin input and its readouts print the gravity unit the navigator's plot uses |
 | `styleTargetInfo` | `styleNavigator` | `styleTargets` | the style target card mirrors the navigator's target readout |
 | `syncScalePreviewState` | `lateAdditions` | `styleTargets` | the style card drives the late-addition scale preview; Phase 3 extracts it |
+| `toggleBillMassUnit` | `malt` | `lateAdditions` | the sugar section repeats the bill mass control owned by the major-grist card |
 | `toggleFieldUnit` | `unitActions` | `fieldActions` | unit toggling is shared between the hop card and the generic card shell |
 | `traceMaltTableConfig` | `tableConfigs` | `malt`, `traceMalts` | the fermentables partial binds the shared trace-malt table config |
 | `updateStylePreview` | `styleNavigator` | `styleTargets` | a pin or target edit refreshes the navigator's cached plot model |

@@ -12,6 +12,15 @@
       <span class="section-meta" x-text="sugarSectionMeta"></span>
     </button>
     <div class="section-actions">
+      <button
+        type="button"
+        class="unit-badge"
+        :class="fmt.classWhen(billMassCustomized, 'unit-badge-customized')"
+        title="Change bill mass unit"
+        :aria-label="'Bill mass unit: ' + billMassUnit + '. Activate to change.'"
+        @click="toggleBillMassUnit()"
+        x-text="billMassUnit"
+      ></button>
       <button type="button" class="btn-primary btn-sm" @click="openSugarEditor()">Configure Sugars ⚙</button>
     </div>
   </div>

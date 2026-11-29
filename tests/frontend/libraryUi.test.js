@@ -158,6 +158,154 @@ test("display converts base values to the active unit and input converts back", 
   assert.equal(app.libraryDraft.name, "Pilsner");
 });
 
+test("the inspector opens from a user record and a seed and lists each field once", () => {
+  const record = {
+    id: "eq1",
+    name: "House rig",
+    description: "Two-vessel",
+    max_kettle_volume_l: 80,
+    max_mash_tun_volume_l: 60,
+    nominal_conversion_efficiency: 0.72,
+  };
+  const seed = { id: "eqseed", name: "Seed rig", max_kettle_volume_l: 50 };
+  const { app } = setup({ records: { equipment: [record] }, seeds: { equipment: { eqseed: seed } } });
+  app.openLibrary("equipment");
+
+  app.inspectLibraryItem(app.libraryRecords[0]);
+  assert.equal(app.libraryInspect.kind, "equipment");
+  assert.equal(app.libraryInspect.seeded, false);
+  assert.equal(app.libraryInspectTitle, "House rig");
+  assert.equal(app.libraryInspectId, "eq1");
+  assert.equal(app.libraryInspectMeta, "Equipment • eq1");
+
+  const listed = app.libraryInspectFields.flatMap((group) => group.entries.map((entry) => entry.field));
+  assert.deepEqual(
+    listed.slice().sort(),
+    app.libraryFields.map((spec) => spec.field).sort(),
+    "every field model appears once"
+  );
+  assert.deepEqual(
+    app.libraryInspectFields.map((group) => group.title),
+    ["Vessel", "Process", "Other"]
+  );
+
+  app.inspectLibraryItem(app.librarySeedItems[0], { seeded: true });
+  assert.equal(app.libraryInspectTitle, "Seed rig");
+  assert.equal(app.libraryInspectSeeded, true);
+  assert.equal(app.libraryInspectCanDelete, false);
+  app.closeLibraryInspector();
+  assert.equal(app.libraryInspect, null);
+});
+
+test("the inspector never opens a draft or writes a record", () => {
+  const { app } = setup({
+    records: { equipment: [{ id: "eq1", name: "House rig", max_kettle_volume_l: 80 }] },
+  });
+  app.openLibrary("equipment");
+
+  app.inspectLibraryItem(app.libraryRecords[0]);
+
+  assert.equal(app.libraryDraft, null);
+  assert.equal(app.libraryInspectCanFork, false);
+  assert.equal(app.libraryInspectCanClone, true);
+  assert.equal(app.libraryInspectCanDelete, true);
+  assert.ok(
+    app.libraryInspectFields
+      .flatMap((group) => group.entries)
+      .every((entry) => typeof entry.value === "string")
+  );
+});
+
+test("inspector numbers follow the active unit family", () => {
+  const { app } = setup({
+    records: { equipment: [{ id: "eq1", name: "House rig", max_kettle_volume_l: 80 }] },
+  });
+  app.openLibrary("equipment");
+  app.inspectLibraryItem(app.libraryRecords[0]);
+
+  const volume = () =>
+    app.libraryInspectFields
+      .flatMap((group) => group.entries)
+      .find((entry) => entry.field === "max_kettle_volume_l");
+
+  assert.equal(volume().value, "80.0 L");
+  app.unitMode = { volume: "imperial" };
+  assert.equal(volume().value, "21.1 gal");
+});
+
+test("only Sources expose the inspector, and the inspection resets with the surface", () => {
+  const { app } = setup({
+    records: { equipment: [{ id: "eq1", name: "House rig" }] },
+  });
+
+  app.openLibrary("malt");
+  app.inspectLibraryItem({ id: "m1", name: "House malt" });
+  assert.equal(app.libraryInspect, null, "ingredients have no inspector");
+
+  app.openLibrary("equipment");
+  app.inspectLibraryItem(app.libraryRecords[0]);
+  app.selectSourceKind("style");
+  assert.equal(app.libraryInspect, null, "a kind switch clears the record");
+
+  app.selectSourceKind("equipment");
+  app.inspectLibraryItem(app.libraryRecords[0]);
+  app.selectLibrarySection("ingredients");
+  assert.equal(app.libraryInspect, null, "a section switch clears the record");
+
+  app.selectLibrarySection("sources");
+  app.inspectLibraryItem(app.libraryRecords[0]);
+  app.closeLibrary();
+  assert.equal(app.libraryInspect, null, "closing the Library clears the record");
+});
+
+test("Escape closes the inspector before the Library", () => {
+  const { app } = setup({
+    records: { equipment: [{ id: "eq1", name: "House rig" }] },
+  });
+  app.openLibrary("equipment");
+  app.inspectLibraryItem(app.libraryRecords[0]);
+
+  app.handleLibraryEscape();
+  assert.equal(app.libraryInspect, null);
+  assert.equal(app.libraryOpen, true);
+
+  app.handleLibraryEscape();
+  assert.equal(app.libraryOpen, false);
+});
+
+test("forking or cloning closes the inspector and starts the draft", () => {
+  const { app } = setup();
+  app.openLibrary("style");
+  app.inspectLibraryItem({ id: "21A", name: "American IPA", og_min: 1.056 });
+  app.forkLibraryItem(app.libraryInspect.item);
+  assert.equal(app.libraryInspect, null);
+  assert.ok(app.libraryDraft);
+
+  app.openLibrary("fermenter");
+  app.inspectLibraryItem({ id: "f1", name: "Conical", max_volume_l: 30 });
+  app.cloneLibraryItem(app.libraryInspect.item);
+  assert.equal(app.libraryInspect, null);
+  assert.ok(app.libraryDraft);
+});
+
+test("the record display path formats numbers, selects, booleans and dates", () => {
+  const { app } = setup();
+  app.selectLibraryTab("yeast");
+
+  assert.equal(app.libraryRecordDisplay({ sta1: true }, "sta1"), "Yes");
+  assert.equal(app.libraryRecordDisplay({ sta1: false }, "sta1"), "No");
+  assert.equal(app.libraryRecordDisplay({}, "sta1"), "Unknown");
+  assert.equal(app.libraryRecordDisplay({ pof: "positive" }, "pof"), "Positive");
+  assert.equal(app.libraryRecordDisplay({ name: "Pale" }, "name"), "Pale");
+
+  app.openLibrary("cooling_curve");
+  assert.equal(
+    app.libraryRecordDisplay({ measured_at: "2026-01-02" }, "measured_at"),
+    "2026-01-02"
+  );
+  assert.equal(app.libraryRecordDisplay({ ambient_temp_c: 18 }, "ambient_temp_c"), "18.0 °C");
+});
+
 test("a ranged yeast draft locks the cap to the published high", () => {
   const { app } = setup();
   app.selectLibraryTab("yeast");

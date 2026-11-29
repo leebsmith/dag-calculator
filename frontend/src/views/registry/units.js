@@ -38,6 +38,8 @@ export const UNIT_SYMBOLS = Object.fromEntries(
   UNIT_DIMENSIONS.map((d) => [d.id, Object.fromEntries(d.units.map(([id, sym]) => [id, sym]))])
 );
 
+export const MASS_UNIT_CYCLE = ["oz", "g", "lb", "kg"];
+
 // Dimension-level readout precision. Per-unit decimals win; this map covers
 // dimensions without a switchable unit menu and fills the gaps for dimensions
 // whose units share one precision.

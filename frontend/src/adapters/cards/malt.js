@@ -8,7 +8,9 @@ import {
   createCatalogDraft,
 } from "./catalogDraft.js";
 import { FERMENTABLE_NODES as N } from "../../views/registry/fermentables.js";
-import { countLabel, formatWithDecimals } from "../../utils.js";
+import { conceptForKey, resolvePresentation } from "../../views/registry/concepts.js";
+import { MASS_UNIT_CYCLE } from "../../views/registry/units.js";
+import { countLabel, cycleUnit, formatWithDecimals } from "../../utils.js";
 import {
   gristDraftTotalsLabel,
   gristSectionMeta,
@@ -27,6 +29,15 @@ import { registry } from "../../views/steps.js";
 import { ignoreError } from "../../observability.js";
 
 const MAX_VISIBLE = 25;
+const BILL_MASS = conceptForKey("concept.bill");
+
+function billMassPresentation(view) {
+  return resolvePresentation({
+    path: BILL_MASS.paths[0],
+    dimension: BILL_MASS.dimension,
+    unitMode: view.unitMode,
+  });
+}
 
 export function makeRow(malt) {
   return {
@@ -100,6 +111,13 @@ export function createMaltCard({ getView }) {
     toggleMaltSection() {
       const view = getView();
       view.maltSectionOpen = !view.maltSectionOpen;
+    },
+
+    toggleBillMassUnit() {
+      const view = getView();
+      const inherited = billMassPresentation(view).unitId;
+      const next = cycleUnit(MASS_UNIT_CYCLE, view.billMassUnit);
+      view.setFieldUnit(BILL_MASS.key, next === inherited ? null : next);
     },
 
     maltIsTrace(row) {
@@ -248,6 +266,18 @@ export function createMaltCard({ getView }) {
         );
       },
     },
+    billMassUnit: {
+      configurable: true,
+      get() {
+        return billMassPresentation(getView()).unitId;
+      },
+    },
+    billMassCustomized: {
+      configurable: true,
+      get() {
+        return billMassPresentation(getView()).customized;
+      },
+    },
     maltTotalParts: {
       configurable: true,
       get() {
@@ -328,6 +358,9 @@ export const KEYS = [
   "gristRows",
   "maltSectionOpen",
   "toggleMaltSection",
+  "billMassUnit",
+  "billMassCustomized",
+  "toggleBillMassUnit",
   "maltSectionMeta",
   "maltMassField",
   "gristTotalMassField",

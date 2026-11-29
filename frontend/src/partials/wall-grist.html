@@ -29,6 +29,15 @@
           <span class="section-meta" x-text="maltSectionMeta"></span>
         </button>
         <div class="section-actions">
+          <button
+            type="button"
+            class="unit-badge"
+            :class="fmt.classWhen(billMassCustomized, 'unit-badge-customized')"
+            title="Change bill mass unit"
+            :aria-label="'Bill mass unit: ' + billMassUnit + '. Activate to change.'"
+            @click="toggleBillMassUnit()"
+            x-text="billMassUnit"
+          ></button>
           <button type="button" class="btn-primary btn-sm" @click="openMaltEditor()">Configure Malts ⚙</button>
         </div>
       </div>
@@ -65,6 +74,15 @@
           <span class="section-meta" x-text="traceSectionMeta"></span>
         </button>
         <div class="section-actions">
+          <button
+            type="button"
+            class="unit-badge"
+            :class="fmt.classWhen(traceMassCustomized, 'unit-badge-customized')"
+            title="Change trace malt mass unit"
+            :aria-label="'Trace malt mass unit: ' + traceMassUnit + '. Activate to change.'"
+            @click="toggleTraceMassUnit()"
+            x-text="traceMassUnit"
+          ></button>
           <button type="button" class="btn-primary btn-sm" @click="openTraceEditor()">Configure Trace Malts ⚙</button>
         </div>
       </div>

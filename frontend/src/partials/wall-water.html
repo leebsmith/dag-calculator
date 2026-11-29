@@ -24,18 +24,28 @@
         <load src="src/partials/ui-form-fields.html" />
       </div>
 
-      <div class="data-table-container">
-        <table class="data-table data-table--editor data-table--dense">
+      <div class="data-table-container data-table-container--fit">
+        <table class="data-table data-table--editor data-table--dense data-table--fixed">
           <caption class="text-xs text-muted">Concentrations in ppm</caption>
+          <colgroup>
+            <col style="width: 11%" />
+            <col style="width: 13%" />
+            <col style="width: 12%" />
+            <col style="width: 16%" />
+            <col style="width: 12%" />
+            <col style="width: 11%" />
+            <col style="width: 9%" />
+            <col style="width: 16%" />
+          </colgroup>
           <thead>
             <tr>
               <th>Target</th>
-              <th>Ion</th>
-              <th>Source (ppm)</th>
-              <th>Objective (ppm)</th>
-              <th>Post-addition (ppm)</th>
-              <th>Kettle (ppm)</th>
-              <th>Δ (ppm)</th>
+              <th class="water-ion">Ion</th>
+              <th>Source</th>
+              <th>Objective</th>
+              <th>Post-add</th>
+              <th>Kettle</th>
+              <th>Δ</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -51,7 +61,7 @@
                     @change="toggleWaterTarget(r.pin)"
                   />
                 </td>
-                <td x-text="r.label"></td>
+                <td class="water-ion" x-text="r.label"></td>
                 <td x-text="r.sourceText"></td>
                 <td>
                   <template x-if="r.checked">

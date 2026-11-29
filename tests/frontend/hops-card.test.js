@@ -658,6 +658,28 @@ async function coolingCurveApp(curve = newtonCurve()) {
   return { app, id: record.id };
 }
 
+test("the cooling-curve picker offers default, custom and library curves", async () => {
+  const { app, id } = await coolingCurveApp();
+
+  assert.deepEqual(app.coolingCurveSelectOptions[0], {
+    value: "",
+    label: "Default cooling",
+  });
+  assert.ok(app.coolingCurveSelectOptions.some((option) => option.value === id));
+
+  app.editWhirlpoolCooling("60");
+  assert.ok(
+    app.coolingCurveSelectOptions.some(
+      (option) =>
+        option.value === CUSTOM_COOLING_CURVE &&
+        option.label === "Custom (manual time constant)"
+    )
+  );
+
+  const select = app.whirlpoolFields().find((field) => field.id === "whirlpool-cooling-curve");
+  assert.deepEqual(select.options(), app.coolingCurveSelectOptions);
+});
+
 test("cooling curve selection copies only tau and the id", async () => {
   const { app, id } = await coolingCurveApp();
   app.setRoot("batch.whirlpool_ambient_temp_c", 25);

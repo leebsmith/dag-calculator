@@ -192,7 +192,7 @@ const FUNCTION_LINE_PINS = {
 
 const FILE_LINE_PINS = {
   "adapters/cards/hops.js": 382,
-  "adapters/installers.js": 397,
+  "adapters/installers.js": 396,
   "adapters/cards/late-additions.js": 296,
   "adapters/cards/water.js": 266,
   "adapters/stepAdapter.js": 437,

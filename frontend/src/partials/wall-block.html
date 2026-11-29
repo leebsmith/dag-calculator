@@ -5,6 +5,42 @@
     </div>
   </template>
   <template x-for="f in block.fields" :key="f.id">
-    <load src="src/partials/wall-field.html" />
+    <template x-if="f.id !== 'batch.cooling_curve_id'">
+      <load src="src/partials/wall-field.html" />
+    </template>
+  </template>
+
+  <template x-if="block.id === 'whirlpool'">
+    <div class="form-group">
+      <label class="form-label" :for="'boil-' + block.id + '-cooling-curve'">
+        Cooling curve
+      </label>
+      <select
+        class="form-select"
+        :id="'boil-' + block.id + '-cooling-curve'"
+        :value="coolingCurveValue"
+        @change="selectCoolingCurve($event.target.value)"
+      >
+        <template x-for="option in coolingCurveSelectOptions" :key="option.value || option.label">
+          <option
+            :value="option.value"
+            :selected="option.value === coolingCurveValue"
+            x-text="option.label"
+          ></option>
+        </template>
+      </select>
+      <span class="form-hint" x-show="coolingCurveSummary" x-text="coolingCurveSummary"></span>
+      <span class="form-hint" x-show="!coolingCurveSummary">
+        The authored curve that supplied the time constant.
+      </span>
+      <template x-for="(warning, index) in coolingCurveWarnings" :key="index">
+        <span class="form-hint text-warning" x-text="warning"></span>
+      </template>
+      <div class="form-actions">
+        <button type="button" class="btn-link text-xs" @click="openCoolingCurveLibrary()">
+          Manage library
+        </button>
+      </div>
+    </div>
   </template>
 </div>

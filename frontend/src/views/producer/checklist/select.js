@@ -115,10 +115,16 @@ function collectStepRows({ engine, level, state, ctx }) {
   return rows;
 }
 
+const OBSERVATION_STEPS = new Map(CHECKLIST_STEPS.map((step) => [step.id, step]));
+
 function collectObservationRows(fmt, level, engine, reportError) {
   const rank = LEVEL_RANK[level] ?? LEVEL_RANK.info;
   return OBSERVATION_METRICS
     .filter((metric) => (LEVEL_RANK[metric.level] ?? LEVEL_RANK.info) <= rank)
+    .filter((metric) => {
+      const step = OBSERVATION_STEPS.get(metric.step_id);
+      return !step || conditionHolds(step.condition, engine);
+    })
     .map((metric) => observationRow(metric, fmt, engine, reportError));
 }
 

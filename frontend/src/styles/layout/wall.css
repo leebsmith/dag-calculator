@@ -98,14 +98,24 @@
 
 .wall-fieldset--narrow {
   width: var(--width-fieldset-narrow);
+  max-width: 100%;
 }
 
 .wall-fieldset--regular {
   width: var(--width-fieldset-regular);
+  max-width: 100%;
+}
+
+.wall-fieldset--half {
+  flex: 0 1 var(--width-fieldset-half);
+  width: var(--width-fieldset-half);
+  max-width: 100%;
 }
 
 .wall-fieldset--wide {
+  flex: 0 1 var(--width-fieldset-wide);
   width: var(--width-fieldset-wide);
+  max-width: 100%;
 }
 
 .wall-fieldset.is-landing > .card {

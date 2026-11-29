@@ -7,7 +7,7 @@ import { artifact, read, rel, walk } from "./util.js";
 
 const ARTIFACT = artifact();
 const PROSE = ["discussion", "hop_strategy", "fermentation_strategy", "process_notes"];
-const WIDTHS = new Set(["full", "narrow", "regular", "wide"]);
+const WIDTHS = new Set(["full", "narrow", "regular", "half", "wide"]);
 const AUTHORABLE = new Set(["root", "choice", "collection", "selection"]);
 
 function resolve(path) {
@@ -139,7 +139,7 @@ test("every step field and authorable action has exactly one home", () => {
 test("the wall has the seven declared fieldsets", () => {
   assert.deepEqual(
     fieldsets.map((fieldset) => fieldset.id),
-    ["targets", "yeast", "grist", "hops", "mash", "water", "boil"]
+    ["targets", "yeast", "water", "grist", "hops", "mash", "boil"]
   );
 });
 

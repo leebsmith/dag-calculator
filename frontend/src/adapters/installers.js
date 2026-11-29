@@ -127,7 +127,7 @@ export const INSTALLERS = [
     modules: HOP_AND_CATALOG,
     keys: [...hopKeys, ...hopStrategyKeys],
     partials: [
-      "wall-hops.html",
+      "wall-hops.html", "wall-block.html",
       "modal-hop-editor.html",
       "modal-whirlpool-hop-editor.html",
       "modal-whirlpool-cooling-ceiling.html",
@@ -344,11 +344,10 @@ export const SHARED = [
     owners: ["malt", "traceMalts"],
     reason: "the malt editors reuse the draft editor's colour and field helpers",
   },
-  {
-    key: "setFieldUnit",
-    owners: ["hop"],
-    reason: "unit toggling is shared between the hop card and the generic card shell",
-  },
+  { key: "setFieldUnit", owners: ["hop", "malt", "traceMalts", "dryHops"], reason: "unit toggling is shared between the concept badges and the generic card shell" },
+  { key: "billMassUnit", owners: ["lateAdditions"], reason: "the sugar section repeats the bill mass control owned by the major-grist card" },
+  { key: "billMassCustomized", owners: ["lateAdditions"], reason: "the sugar section repeats the bill mass control owned by the major-grist card" },
+  { key: "toggleBillMassUnit", owners: ["lateAdditions"], reason: "the sugar section repeats the bill mass control owned by the major-grist card" },
   {
     key: "setInputDraft",
     owners: ["styleTargets", "water"],

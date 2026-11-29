@@ -209,6 +209,37 @@ test("a library mutation replaces the catalogue the live engine resolves against
   assert.throws(() => app.engine.get("batch.yeast"), /Unknown reference/);
 });
 
+test("the inspector reads a sealed record without writing it", async () => {
+  const client = makeClient({
+    equipment: [
+      {
+        id: "eq1",
+        kind: "equipment",
+        component: { id: "eq1", name: "House rig", max_kettle_volume_l: 80 },
+      },
+    ],
+  });
+  const app = createTestApp({ libraryClient: client });
+  await app.library.refresh();
+  await app.refreshLibraryItems();
+  client.calls.length = 0;
+
+  app.openLibrary("equipment");
+  app.inspectLibraryItem(app.libraryRecords.find((record) => record.id === "eq1"));
+
+  assert.equal(app.libraryInspectTitle, "House rig");
+  assert.equal(app.libraryDraft, null);
+  assert.ok(
+    app.libraryInspectFields.some((group) =>
+      group.entries.some((entry) => entry.field === "max_kettle_volume_l")
+    )
+  );
+  assert.deepEqual(
+    client.calls.filter((call) => call.op === "create" || call.op === "delete"),
+    []
+  );
+});
+
 test("legacy localStorage items are posted once and the key is removed", async () => {
   const client = makeClient();
   const library = createLibrary({ client });

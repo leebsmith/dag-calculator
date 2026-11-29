@@ -12,6 +12,15 @@
       <span class="section-meta" x-text="dryHopSectionMeta"></span>
     </button>
     <div class="section-actions">
+      <button
+        type="button"
+        class="unit-badge"
+        :class="fmt.classWhen(dryHopMassCustomized, 'unit-badge-customized')"
+        title="Change dry-hop mass unit"
+        :aria-label="'Dry-hop mass unit: ' + dryHopMassSymbol + '. Activate to change.'"
+        @click="toggleDryHopMassUnit()"
+        x-text="dryHopMassSymbol"
+      ></button>
       <button type="button" class="btn-primary btn-sm" @click="openDryHopEditor()">Configure Dry Hops ⚙</button>
     </div>
   </div>
@@ -24,19 +33,17 @@
     <div class="data-table-container">
       <table class="data-table data-table--editor">
         <colgroup>
-          <col style="width: 20%" />
-          <col style="width: 12%" />
-          <col style="width: 8%" />
-          <col style="width: 8%" />
           <col style="width: 24%" />
-          <col style="width: 28%" />
+          <col style="width: 16%" />
+          <col style="width: 14%" />
+          <col style="width: 22%" />
+          <col style="width: 24%" />
         </colgroup>
         <thead>
           <tr>
             <th>Hop</th>
             <th>Type</th>
-            <th class="text-right">Qty</th>
-            <th class="text-right">Unit</th>
+            <th class="text-right">Mass</th>
             <th>When</th>
             <th>Contact</th>
           </tr>
@@ -46,15 +53,14 @@
             <tr>
               <td><span class="font-medium" x-text="dryHopTitle(row)"></span></td>
               <td x-text="dryHopTypeLabel(row)"></td>
-              <td class="text-right tabular-nums" x-text="row.quantity"></td>
-              <td class="text-right" x-text="row.unit"></td>
+              <td class="text-right tabular-nums" x-text="dryHopMassDisplay(row)"></td>
               <td x-text="dryHopWhen(row)"></td>
               <td x-text="dryHopContact(row)"></td>
             </tr>
           </template>
           <template x-if="dryHopRows.length === 0">
             <tr>
-              <td colspan="6" class="empty-state">
+              <td colspan="5" class="empty-state">
                 No dry hops yet. Click “Configure Dry Hops” to add additions.
               </td>
             </tr>

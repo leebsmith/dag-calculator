@@ -269,10 +269,23 @@ details[open] > summary::before {
   text-align: right;
 }
 
+.table-input-parts--compact {
+  width: var(--width-parts-input-compact);
+}
+
 .table-alpha-stock {
   display: block;
   white-space: nowrap;
   font-size: var(--text-xs);
+}
+
+.table-alpha-stock--wrap {
+  white-space: normal;
+}
+
+.data-table--fixed .water-ion {
+  font-size: var(--text-xs);
+  overflow-wrap: normal;
 }
 
 .table-input-cell {

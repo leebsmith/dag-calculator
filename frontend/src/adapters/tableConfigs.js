@@ -11,26 +11,26 @@ function gristTableConfig(getView) {
       {
         id: "name",
         label: "Malt",
-        width: "30%",
+        width: "19%",
         cell: "name",
         value: (row) => row.name,
         badge: (row) =>
           row.catalog_id ? null : { text: "Custom", class: "status-badge-info text-micro" },
       },
-      { id: "category", label: "Type", width: "11%", cell: "text", value: (row) => row.category },
+      { id: "category", label: "Type", width: "14%", cell: "text", value: (row) => row.category },
       { id: "parts", label: "Parts", width: "10%", align: "right", cell: "number", value: (row) => row.parts },
       {
         id: "pct",
         label: "Malt %",
-        width: "12%",
+        width: "11%",
         align: "right",
         cell: "percent",
         value: (row) => view.fmt.formatPercent(row.pct),
         cellClass: (row) => (view.maltIsTrace(row) ? "is-trace" : null),
       },
-      { id: "mass", label: "Mass", width: "13%", align: "right", cell: "number", value: (row) => row.massDisplay },
-      { id: "extract", label: "Extract", width: "12%", align: "right", cell: "number", value: (row) => row.extractDisplay },
-      { id: "fermentable", label: "Fermentable", width: "12%", align: "right", cell: "number", value: (row) => view.maltFermentable(row) },
+      { id: "mass", label: "Mass", width: "14%", align: "right", cell: "number", value: (row) => row.massDisplay },
+      { id: "extract", label: "Extract", width: "14%", align: "right", cell: "number", value: (row) => row.extractDisplay },
+      { id: "fermentable", label: "Fermentable", width: "18%", align: "right", cell: "number", value: (row) => view.maltFermentable(row) },
     ],
     get rows() {
       return view.gristRows;
@@ -74,29 +74,28 @@ function shareColumns(view, kind) {
   const share = hopShareFields(view.hopAllocationMode);
   if (!share.massPool) {
     return [
-      { id: share.shareId, label: share.shareLabel, width: "5%", align: "right", cell: "number", value: (row) => row.parts },
-      { id: share.derivedId, label: share.derivedLabel, width: "10%", align: "right", cell: "number", value: (row) => view.hopPct(row) },
+      { id: share.shareId, label: share.shareLabel, width: "10%", align: "right", cell: "number", value: (row) => row.parts },
+      { id: share.derivedId, label: share.derivedLabel, width: "13%", align: "right", cell: "number", value: (row) => view.hopPct(row) },
     ];
   }
   return [
     {
       id: share.shareId,
       label: share.shareLabel,
-      width: "8%",
+      width: "15%",
       align: "right",
       cell: "input",
       input: {
         type: "number",
         step: 1,
         min: 0,
-        class: "form-input table-input-parts",
+        class: "form-input table-input-parts table-input-parts--compact",
         value: (row) => (row.mass_parts == null ? "" : String(row.mass_parts)),
         onChange: (row, index, raw) => view.setHopMassParts(kind, index, raw),
         ariaLabel: (row) => share.shareAria + row.name,
-        hint: () => share.shareHint,
       },
     },
-    { id: share.derivedId, label: share.derivedLabel, width: "10%", align: "right", cell: "number", value: (row) => view.hopMassPct(row) },
+    { id: share.derivedId, label: share.derivedLabel, width: kind === "boil" ? "12%" : "10%", align: "right", cell: "number", value: (row) => view.hopMassPct(row) },
   ];
 }
 
@@ -107,8 +106,9 @@ function boilHopTableConfig(getView) {
     variant: "editor",
     label: "Boil hop additions",
     get columns() {
+      const massPool = hopShareFields(view.hopAllocationMode).massPool;
       return [
-      { id: "name", label: "Hop", width: "40%", cell: "name", value: (row) => row.name, subvalue: (row) => view.hopForm(row) },
+      { id: "name", label: "Hop", width: massPool ? "20%" : "24%", cell: "name", value: (row) => row.name, subvalue: (row) => view.hopForm(row) },
       {
         id: "alpha",
         label: "Alpha",
@@ -119,18 +119,21 @@ function boilHopTableConfig(getView) {
           type: "number",
           step: 0.1,
           min: 0,
-          class: "form-input table-input-parts",
+          class: "form-input table-input-parts table-input-parts--compact",
           value: (row) => view.hopAlphaInput(row),
           onChange: (row, index, raw) => view.setHopAlpha("boil", index, raw),
           ariaLabel: (row) => "Alpha acid percent for " + row.name,
           hint: (row) => view.hopAlphaRange(row),
-          hintClass: (row) => (view.hopAlphaOutsideStock(row) ? "text-warning" : null),
+          hintClass: (row) =>
+            view.hopAlphaOutsideStock(row)
+              ? "table-alpha-stock--wrap text-warning"
+              : "table-alpha-stock--wrap",
         },
       },
-      { id: "boil", label: "Boil time remaining", width: "15%", align: "right", cell: "number", value: (row) => view.hopMinutes(row) + " · " + view.hopBoilPct(row) },
+      { id: "boil", label: "Boil time remaining", width: "16%", align: "right", cell: "number", value: (row) => view.hopMinutes(row) + " · " + view.hopBoilPct(row) },
       ...shareColumns(view, "boil"),
-      { id: "ibu", label: "IBU", width: "5%", align: "right", cell: "number", value: (row) => view.hopIbu(row) },
-      { id: "mass", label: "Mass", width: "10%", align: "right", cell: "number", value: (row) => view.hopMass(row) },
+      { id: "ibu", label: "IBU", width: "10%", align: "right", cell: "number", value: (row) => view.hopIbu(row) },
+      { id: "mass", label: "Mass", width: "12%", align: "right", cell: "number", value: (row) => view.hopMass(row) },
       ];
     },
     get rows() {
@@ -150,8 +153,9 @@ function whirlpoolHopTableConfig(getView) {
     variant: "editor",
     label: "Whirlpool hop additions",
     get columns() {
+      const massPool = hopShareFields(view.hopAllocationMode).massPool;
       return [
-      { id: "name", label: "Hop", width: "39%", cell: "name", value: (row) => row.name, subvalue: (row) => view.hopForm(row) },
+      { id: "name", label: "Hop", width: massPool ? "18%" : "20%", cell: "name", value: (row) => row.name, subvalue: (row) => view.hopForm(row) },
       {
         id: "alpha",
         label: "Alpha",
@@ -162,19 +166,22 @@ function whirlpoolHopTableConfig(getView) {
           type: "number",
           step: 0.1,
           min: 0,
-          class: "form-input table-input-parts",
+          class: "form-input table-input-parts table-input-parts--compact",
           value: (row) => view.hopAlphaInput(row),
           onChange: (row, index, raw) => view.setHopAlpha("whirlpool", row.source_index, raw),
           ariaLabel: (row) => "Alpha acid percent for " + row.name,
           hint: (row) => view.hopAlphaRange(row),
-          hintClass: (row) => (view.hopAlphaOutsideStock(row) ? "text-warning" : null),
+          hintClass: (row) =>
+            view.hopAlphaOutsideStock(row)
+              ? "table-alpha-stock--wrap text-warning"
+              : "table-alpha-stock--wrap",
         },
       },
-      { id: "addition", label: "After flameout", width: "8%", align: "right", cell: "number", value: (row) => view.hopAddition(row) },
-      { id: "temp", label: "Initial", width: "8%", align: "right", cell: "number", value: (row) => view.hopTemp(row) },
+      { id: "addition", label: "After flameout", width: "10%", align: "right", cell: "number", value: (row) => view.hopAddition(row) },
+      { id: "temp", label: "Initial", width: "10%", align: "right", cell: "number", value: (row) => view.hopTemp(row) },
       ...shareColumns(view, "whirlpool"),
-      { id: "ibu", label: "IBU", width: "5%", align: "right", cell: "number", value: (row) => view.hopIbu(row) },
-      { id: "mass", label: "Mass", width: "10%", align: "right", cell: "number", value: (row) => view.whirlpoolHopMass(row) },
+      { id: "ibu", label: "IBU", width: "10%", align: "right", cell: "number", value: (row) => view.hopIbu(row) },
+      { id: "mass", label: "Mass", width: "12%", align: "right", cell: "number", value: (row) => view.whirlpoolHopMass(row) },
       ];
     },
     get rows() {

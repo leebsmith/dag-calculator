@@ -44,6 +44,17 @@ export function massDescriptors({ formatMass, getView }) {
         }).unitId;
       },
     },
+    hopMassCustomized: {
+      configurable: true,
+      get() {
+        const view = getView();
+        return resolvePresentation({
+          path: N.totalMass,
+          dimension: "mass",
+          unitMode: view.unitMode,
+        }).customized;
+      },
+    },
     boilHopTotalMassDisplay: {
       configurable: true,
       get() {

@@ -4,7 +4,7 @@
 // reads, reactive state, and mutations.
 
 import { displayValue, nonlinearFns } from "./producer.js";
-import { UNIT_SYMBOLS, masterUnit, unitDecimals } from "./registry/units.js";
+import { MASS_UNIT_CYCLE, UNIT_SYMBOLS, masterUnit, unitDecimals } from "./registry/units.js";
 import {
   countLabel,
   formatPercent,
@@ -26,7 +26,7 @@ import { doseWarning } from "./producer/boilPolicy.js";
 import { hopOilDescriptor } from "./producer/hopOil.js";
 import { startBandHint, startBandValue, startBands } from "./producer/whirlpoolPolicy.js";
 
-export const HOP_MASS_UNITS = ["oz", "g", "lb", "kg"];
+export const HOP_MASS_UNITS = MASS_UNIT_CYCLE;
 export const HOP_MASS_KEY = "hop.mass";
 export const MAX_VISIBLE = 30;
 

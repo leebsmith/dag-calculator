@@ -27,6 +27,23 @@ function curveAt(cache, id) {
   return id ? cache.seeds.coolingCurves?.[id] ?? null : null;
 }
 
+function buildCoolingCurveOptions(view) {
+  const options = [{ value: "", label: "Default cooling" }];
+  if (view.coolingCurveIsCustom) {
+    options.push({
+      value: view.customCoolingCurveValue,
+      label: "Custom (manual time constant)",
+    });
+  }
+  for (const curve of view.coolingCurveOptions) {
+    options.push({ value: curve.id, label: curve.name ?? curve.id });
+  }
+  if (view.coolingCurveMissing) {
+    options.push({ value: view.coolingCurveId, label: "Missing curve — " + view.coolingCurveId });
+  }
+  return options;
+}
+
 function pickerActions({ artifact, cache, getView }) {
   return {
     selectCoolingCurve(id) {
@@ -92,6 +109,12 @@ function stateDescriptors({ engine, artifact, cache, getView }) {
         return Object.values(cache.seeds.coolingCurves ?? {}).sort((left, right) =>
           String(left.name ?? left.id).localeCompare(String(right.name ?? right.id))
         );
+      },
+    },
+    coolingCurveSelectOptions: {
+      configurable: true,
+      get() {
+        return buildCoolingCurveOptions(getView());
       },
     },
     coolingCurveRecord: {
@@ -245,22 +268,7 @@ function whirlpoolFieldActions() {
           label: "Cooling curve",
           read: () => app.coolingCurveValue,
           write: (value) => app.selectCoolingCurve(value),
-          options: () => {
-            const options = [{ value: "", label: "Default cooling" }];
-            if (app.coolingCurveIsCustom) {
-              options.push({
-                value: app.customCoolingCurveValue,
-                label: "Custom (manual time constant)",
-              });
-            }
-            for (const curve of app.coolingCurveOptions) {
-              options.push({ value: curve.id, label: curve.name });
-            }
-            if (app.coolingCurveMissing) {
-              options.push({ value: app.coolingCurveId, label: "Missing curve — " + app.coolingCurveId });
-            }
-            return options;
-          },
+          options: () => buildCoolingCurveOptions(app),
           actions: [{ label: "Manage library", run: () => app.openCoolingCurveLibrary() }],
           hint: () => app.coolingCurveSummary,
           hints: () => (app.coolingCurveWarnings || []).map((text) => ({ text, class: "text-warning" })),
@@ -294,6 +302,7 @@ export const KEYS = [
   "openCoolingCurveLibrary",
   "coolingCurveId",
   "coolingCurveOptions",
+  "coolingCurveSelectOptions",
   "coolingCurveRecord",
   "coolingCurveMissing",
   "coolingCurveFit",

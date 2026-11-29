@@ -145,7 +145,7 @@ test("selectBrewDaySections groups plain rows through a plain engine object", ()
       },
       {
         id: "observations",
-        sections: [{ id: "observations", count: 0, rows: 12 }],
+        sections: [{ id: "observations", count: 0, rows: 13 }],
       },
     ]
   );

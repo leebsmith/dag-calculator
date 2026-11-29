@@ -127,6 +127,48 @@
       "symbol": "L"
     },
     {
+      "id": "second_runnings.volume",
+      "label": "Second runnings",
+      "phase": "brew",
+      "section": "lauter",
+      "step_id": "batch-sparge",
+      "level": "info",
+      "dimension": "volume",
+      "unit": "L",
+      "expected": "solver.batch.cascade.v_run2",
+      "tolerance": {
+        "plus_minus": 0.5
+      },
+      "methods": [
+        "vessel mark",
+        "flow meter"
+      ],
+      "correction": "none",
+      "repeatable": false,
+      "symbol": "L"
+    },
+    {
+      "id": "hlt.top_up",
+      "label": "HLT top-up",
+      "phase": "brew",
+      "section": "lauter",
+      "step_id": "lauter-topup",
+      "level": "info",
+      "dimension": "volume",
+      "unit": "L",
+      "expected": "solver.batch.hlt.v_hlt_top_up",
+      "tolerance": {
+        "plus_minus": 0.5
+      },
+      "methods": [
+        "vessel mark",
+        "flow meter"
+      ],
+      "correction": "none",
+      "repeatable": false,
+      "symbol": "L"
+    },
+    {
       "id": "pre_boil.volume",
       "label": "Pre-boil volume",
       "phase": "brew",

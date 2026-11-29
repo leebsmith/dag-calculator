@@ -90,6 +90,32 @@ A bundled seed can be cloned into an editable draft; nothing is saved until
 **Save and seal**. Styles are forked instead, because their lineage is part of
 the declaration. Pickers only select; cloning happens here.
 
+## Inspecting a record
+
+The Sources section has a read-only inspector for its four record kinds:
+`style`, `equipment`, `fermenter` and `water_report`. **Inspect** on a record
+card, or on its title, opens the record inside the Library sheet. A bundled seed
+shows a `seed` badge and cannot be deleted; a user record keeps its `Delete`
+action. Fork and clone stay available where the kind allows them, and starting a
+draft closes the inspector.
+
+The inspector is a display surface, not an editor. It has no draft, no inputs and
+no save action; a correction still creates a new record. Numbers resolve through
+the same `libraryFields` model as the editor, so they use the active unit family
+and the field's decimals. Taxonomies and references show their option labels,
+booleans read Unknown / Yes / No, and dates stay ISO. Style prose renders as
+text blocks rather than one-line rows.
+
+Fields are grouped by `frontend/src/views/registry/libraryInspect.js`. Anything
+missing from a declared group falls into **Other** in schema order, so a new
+schema field cannot vanish silently. The Ingredients section and the
+`cooling_curve` record kind have no inspector in this pass, and a sealed batch
+snapshot remains a separate surface.
+
+Escape closes the inspector first and the Library second. Opening the inspector
+focuses its heading; closing it returns focus to the records list. Changing the
+Sources kind, switching section, or closing the Library clears the inspection.
+
 ## Deployment
 
 The deployed backend reads its data from `backend/app/_vendor`. `make

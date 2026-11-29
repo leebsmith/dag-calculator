@@ -101,9 +101,8 @@ function resolveUnit(artifact, dimensionId, spec, unitMode = {}, path = "") {
   }).unitId;
 }
 
-// The symbol the readout shows. `resolveUnit` returns an id, so a registry that
-// pins a bare symbol ("pts" for percentage points) has nowhere to live in the
-// unit field; the report needs the resolved symbol.
+// The symbol the readout shows. `resolveUnit` returns an id, so the report
+// needs the resolved symbol; a registry symbol is a presentation override.
 function resolveSymbol(artifact, dimensionId, spec, path = "", unitMode = {}) {
   const dim = artifact.dimensions?.[dimensionId];
   if (!dim) return null;

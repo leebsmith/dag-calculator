@@ -570,8 +570,9 @@
       "kind": "action",
       "condition": "hlt_top_up_needed",
       "title": "Top up the HLT",
-      "text": "Top up the HLT to {{solver.batch.hlt.v_hlt_target}}; heat to {{batch.sparge_water_temp_c}}.",
-      "done_when": "The HLT holds the target volume."
+      "text": "Top up the HLT by {{solver.batch.hlt.v_hlt_top_up}} to {{solver.batch.hlt.v_hlt_target}}; heat to {{batch.sparge_water_temp_c}}.",
+      "done_when": "The HLT holds the target volume.",
+      "observations": ["hlt.top_up"]
     },
     {
       "id": "lauter-dose",
@@ -589,8 +590,9 @@
       "level": "critical",
       "kind": "action",
       "title": "Batch sparge",
-      "text": "Add {{solver.batch.cascade.v_sparge}}; stir; rest; drain the second runnings.",
-      "done_when": "The second runnings are drained."
+      "text": "Add {{solver.batch.cascade.v_sparge}}; stir; rest; drain the second runnings ({{solver.batch.cascade.v_run2}}).",
+      "done_when": "The second runnings are drained.",
+      "observations": ["sparge.volume", "second_runnings.volume"]
     },
     {
       "id": "pre-boil",

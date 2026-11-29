@@ -2,7 +2,7 @@
 
 import { toBase } from "../engine/units.js";
 import { displayValue, nonlinearFns } from "../views/producer.js";
-import { formatWithDecimals } from "../utils.js";
+import { formatValueWithUnit, formatWithDecimals } from "../utils.js";
 import { attenuationRangeOf } from "./libraryFields.js";
 
 function specFor(getView, field) {
@@ -17,16 +17,44 @@ function displayValueFor(spec, value) {
   return value;
 }
 
-function displayNumber({ artifact, nl, getView, field, spec, value }) {
-  if (typeof getView().inputDraft === "function") {
-    const draft = getView().inputDraft(getView().inputKey("library", field), undefined);
-    if (draft !== undefined) return draft;
-  }
+function convertedNumber({ artifact, nl, spec, value }) {
   if (!spec.unitId || spec.dimension == null) return value;
   return formatWithDecimals(
     displayValue(artifact, spec.dimension, spec.unitId, value, nl()),
     spec.decimals
   );
+}
+
+function displayNumber({ artifact, nl, getView, field, spec, value }) {
+  if (typeof getView().inputDraft === "function") {
+    const draft = getView().inputDraft(getView().inputKey("library", field), undefined);
+    if (draft !== undefined) return draft;
+  }
+  return convertedNumber({ artifact, nl, spec, value });
+}
+
+function booleanDisplay(value) {
+  if (value === true) return "Yes";
+  if (value === false) return "No";
+  return "Unknown";
+}
+
+function numberDisplay({ artifact, nl, spec, value }) {
+  const text = convertedNumber({ artifact, nl, spec, value });
+  return spec.symbol ? formatValueWithUnit(text, spec.symbol, { dash: "" }) : text;
+}
+
+function isMissingValue(value) {
+  return value === undefined || value === null || value === "";
+}
+
+function recordDisplayValue({ artifact, nl, spec, record, field }) {
+  const value = record?.[field];
+  if (spec?.kind === "boolean") return booleanDisplay(value);
+  if (isMissingValue(value)) return "";
+  if (spec?.kind === "select") return spec.optionLabels?.[value] ?? value;
+  if (!spec || spec.kind !== "number") return value;
+  return numberDisplay({ artifact, nl, spec, value });
 }
 
 function nextValue({ artifact, nl, getView, field, spec, value }) {
@@ -57,6 +85,16 @@ export function createLibraryFieldEditor({ artifact, engine, getView }) {
       return displayNumber({ artifact, nl, getView, field, spec, value });
     },
 
+    libraryRecordDisplay(record, field) {
+      return recordDisplayValue({
+        artifact,
+        nl,
+        spec: specFor(getView, field),
+        record,
+        field,
+      });
+    },
+
     libraryCommitField(field) {
       if (typeof getView().clearInputDraft === "function") {
         getView().clearInputDraft(getView().inputKey("library", field));
@@ -81,4 +119,9 @@ export function createLibraryFieldEditor({ artifact, engine, getView }) {
   };
 }
 
-export const KEYS = ["libraryFieldDisplay", "libraryCommitField", "librarySetField"];
+export const KEYS = [
+  "libraryFieldDisplay",
+  "libraryRecordDisplay",
+  "libraryCommitField",
+  "librarySetField",
+];

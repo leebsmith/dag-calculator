@@ -9,7 +9,7 @@ export const fieldsets = [
     id: "targets",
     title: "Targets & scale",
     subtitle: "Pin the scale, set the targets, read the bands",
-    width: "full",
+    width: "half",
     partial: "./src/partials/wall-targets.html",
     blocks: [
       {
@@ -61,6 +61,39 @@ export const fieldsets = [
         title: "Fermentation",
         render: "fields",
         fields: ["batch.fermentation", "batch.attenuation_derate_points"],
+      },
+    ],
+  },
+  {
+    id: "water",
+    title: "Water",
+    subtitle: "Target profile, ions, salts and acid",
+    width: "wide",
+    partial: "./src/partials/wall-water.html",
+    blocks: [
+      {
+        id: "profile",
+        title: "Target profile",
+        render: "picker",
+        fields: ["water.target_profile", "water.target_profile_id"],
+      },
+      {
+        id: "targets",
+        title: "Ion targets",
+        render: "ions",
+        fields: ["water.target.calcium_ca", "water.target.magnesium_mg", "water.target.sodium_na", "water.target.sulfate_so4", "water.target.chloride_cl", "water.target.alkalinity_as_caco3", "water.target_mash_ph"],
+      },
+      {
+        id: "pinned",
+        title: "Pinned ions",
+        render: "ions",
+        fields: ["water.pinned_ions"],
+      },
+      {
+        id: "salts",
+        title: "Salts & acid",
+        render: "fields",
+        fields: ["water.salt_distribution", "water.gypsum_form", "water.cacl2_form", "water.acid_medium", "water.preferred_alkaline_agent", "water.calcium_floor_ppm", "water.calcium_ceiling_ppm"],
       },
     ],
   },
@@ -160,39 +193,6 @@ export const fieldsets = [
         title: "Rests",
         render: "collection",
         fields: ["mash.rests"],
-      },
-    ],
-  },
-  {
-    id: "water",
-    title: "Water",
-    subtitle: "Target profile, ions, salts and acid",
-    width: "wide",
-    partial: "./src/partials/wall-water.html",
-    blocks: [
-      {
-        id: "profile",
-        title: "Target profile",
-        render: "picker",
-        fields: ["water.target_profile", "water.target_profile_id"],
-      },
-      {
-        id: "targets",
-        title: "Ion targets",
-        render: "ions",
-        fields: ["water.target.calcium_ca", "water.target.magnesium_mg", "water.target.sodium_na", "water.target.sulfate_so4", "water.target.chloride_cl", "water.target.alkalinity_as_caco3", "water.target_mash_ph"],
-      },
-      {
-        id: "pinned",
-        title: "Pinned ions",
-        render: "ions",
-        fields: ["water.pinned_ions"],
-      },
-      {
-        id: "salts",
-        title: "Salts & acid",
-        render: "fields",
-        fields: ["water.salt_distribution", "water.gypsum_form", "water.cacl2_form", "water.acid_medium", "water.preferred_alkaline_agent", "water.calcium_floor_ppm", "water.calcium_ceiling_ppm"],
       },
     ],
   },

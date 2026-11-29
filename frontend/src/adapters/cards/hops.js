@@ -1,6 +1,5 @@
 // Hops card: boil additions (Tinseth) and whirlpool additions (Arrhenius
 // cooling integral), both authored by IBU share.
-
 import {
   catalogDraftKeys,
   catalogDraftLayer,
@@ -311,6 +310,7 @@ export const KEYS = [
   "hopBoundaryTotalMassKg",
   "hopCardRevision",
   "hopMassUnit",
+  "hopMassCustomized",
   "whirlpoolHopForms",
   "whirlpoolHopCatalogForm",
   "setWhirlpoolHopCatalogForm",

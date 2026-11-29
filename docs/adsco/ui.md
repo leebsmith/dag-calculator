@@ -108,7 +108,7 @@ control.
 One row per ion, with the Objective checkbox and value in the same table:
 
 ```
-Objective  Ion         Source  Objective value  Post-addition  Δ      Status
+Objective  Ion         Source  Objective value  Post-add  Δ      Status
 [x]        Calcium     12.0    60               72.4           +12.4  Held
 [ ]        Sulfate     15.0    (none)           250.0          —      Floated
 [ ]        Alkalinity  35.0    (none)           35.0           —      Floated

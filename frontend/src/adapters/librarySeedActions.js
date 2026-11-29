@@ -16,6 +16,7 @@ export function createLibrarySeedActions({ getView, titleOf, identityOf, Catalog
       draft.name = `${titleOf(meta, item)} (copy)`;
       draft.forked_from_id = id;
       draft.forked_from_name = titleOf(meta, item);
+      getView().libraryInspect = null;
       getView().libraryDraft = draft;
       getView().libraryCloneOf = "";
       getView().libraryErrors = [];
@@ -31,6 +32,7 @@ export function createLibrarySeedActions({ getView, titleOf, identityOf, Catalog
       delete draft[meta.idField];
       delete draft.id;
       draft[meta.titleField ?? "name"] = `${titleOf(meta, item)} (copy)`;
+      getView().libraryInspect = null;
       getView().libraryDraft = draft;
       getView().libraryCloneOf = titleOf(meta, item);
       getView().libraryErrors = [];

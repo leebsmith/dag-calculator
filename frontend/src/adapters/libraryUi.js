@@ -16,6 +16,7 @@ import { createLibraryListEditor, KEYS as libraryListKeys } from "./libraryListE
 import { createLibraryComposition, KEYS as compositionKeys } from "./libraryComposition.js";
 import { buildLibraryEditorConfig, buildLibraryEditorFields } from "./libraryEditorConfig.js";
 import { filterCatalog } from "../views/catalog.js";
+import { createLibraryInspect, KEYS as inspectKeys } from "./libraryInspect.js";
 
 function tabList(kinds) {
   return kinds.map((id) => ({ id, label: CATALOGS[id].label }));
@@ -51,6 +52,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
     libraryCloneOf: "",
     libraryErrors: [],
     libraryNotice: "",
+    libraryInspect: null,
   };
 
   Object.defineProperties(actions, {
@@ -60,24 +62,14 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
         return tabList(Object.keys(CATALOGS).filter((kind) => !IDENTITY_KINDS.includes(kind)));
       },
     },
-    identityTabs: {
-      configurable: true,
-      get() {
-        return tabList(IDENTITY_KINDS);
-      },
-    },
+    identityTabs: { configurable: true, get: () => tabList(IDENTITY_KINDS) },
     activeKind: {
       configurable: true,
       get() {
         return getView().librarySection === "sources" ? getView().sourceKind : getView().libraryTab;
       },
     },
-    activeKindHasNotes: {
-      configurable: true,
-      get() {
-        return Boolean(getView().activeSchema?.notes);
-      },
-    },
+    activeKindHasNotes: { configurable: true, get: () => Boolean(getView().activeSchema?.notes) },
     librarySearchFields: {
       configurable: true,
       get() {
@@ -141,24 +133,9 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
     },
     // Styles are forked, never authored from scratch: a custom style starts as a
     // copy of an existing declaration.
-    canAuthorRecord: {
-      configurable: true,
-      get() {
-        return getView().activeKind !== "style";
-      },
-    },
-    canForkRecord: {
-      configurable: true,
-      get() {
-        return getView().activeKind === "style";
-      },
-    },
-    canCloneRecord: {
-      configurable: true,
-      get() {
-        return getView().activeKind !== "style";
-      },
-    },
+    canAuthorRecord: { configurable: true, get: () => getView().activeKind !== "style" },
+    canForkRecord: { configurable: true, get: () => getView().activeKind === "style" },
+    canCloneRecord: { configurable: true, get: () => getView().activeKind !== "style" },
     librarySearchLabel: {
       configurable: true,
       get() {
@@ -179,9 +156,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
     },
     activeKindLabel: {
       configurable: true,
-      get() {
-        return CATALOGS[getView().activeKind]?.label ?? getView().activeKind;
-      },
+      get: () => CATALOGS[getView().activeKind]?.label ?? getView().activeKind,
     },
   });
 
@@ -202,6 +177,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       }
       getView().libraryOpen = true;
       getView().libraryDraft = null;
+      getView().libraryInspect = null;
       getView().libraryErrors = [];
       getView().libraryNotice = "";
       getView().librarySearch = "";
@@ -239,6 +215,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       getView().libraryOpen = false;
       modalFocus.dialogRestore();
       getView().libraryDraft = null;
+      getView().libraryInspect = null;
       getView().libraryErrors = [];
       getView().libraryNotice = "";
     },
@@ -250,6 +227,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       getView().librarySearchNotes = false;
       getView().librarySeedLimit = 50;
       getView().libraryDraft = null;
+      getView().libraryInspect = null;
       getView().libraryCloneOf = "";
       getView().libraryErrors = [];
       getView().libraryNotice = "";
@@ -263,6 +241,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       getView().librarySearchNotes = false;
       getView().librarySeedLimit = 50;
       getView().libraryDraft = null;
+      getView().libraryInspect = null;
       getView().libraryCloneOf = "";
       getView().libraryErrors = [];
       getView().libraryNotice = "";
@@ -276,6 +255,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       getView().librarySearchNotes = false;
       getView().librarySeedLimit = 50;
       getView().libraryDraft = null;
+      getView().libraryInspect = null;
       getView().libraryCloneOf = "";
       getView().libraryErrors = [];
       getView().libraryNotice = "";
@@ -317,6 +297,7 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
 
     newLibraryItem() {
       if (!getView().canAuthorRecord) return;
+      getView().libraryInspect = null;
       getView().libraryDraft = {};
       getView().libraryCloneOf = "";
       getView().libraryErrors = [];
@@ -362,12 +343,21 @@ export function createLibraryUi({ artifact, cache, getView, modalFocus }) {
       try {
         await getView().library.remove(getView().activeKind, itemId);
         getView().libraryNotice = "";
+        const inspect = getView().libraryInspect;
+        if (inspect && identityOf(CATALOGS[inspect.kind], inspect.item) === itemId) {
+          getView().closeLibraryInspector();
+        }
         await afterRecordsChanged(getView());
       } catch (err) {
         getView().libraryErrors = [{ field: "*", message: String(err?.message ?? err) }];
       }
     },
   });
+
+  Object.defineProperties(
+    actions,
+    Object.getOwnPropertyDescriptors(createLibraryInspect({ getView, titleOf, identityOf }))
+  );
   return actions;
 }
 
@@ -390,4 +380,4 @@ export function createLibraryLayers(ctx) {
 
 export const KEYS = [
   ...compositionKeys,
-  "catalogItems", "catalogItem", "referenceSnapshot", "libraryOpen", "librarySection", "sourceKind", "librarySearch", "librarySearchNotes", "librarySeedLimit", "librarySetSearch", "showMoreSeeds", "toggleLibrarySearchNotes", "activeKindHasNotes", "librarySearchFields", "librarySearchLabel", "libraryTab", "libraryDraft", "libraryCloneOf", "libraryErrors", "libraryNotice", "libraryEditorTitle", "libraryTabs", "identityTabs", "activeKind", "activeKindLabel", "canAuthorRecord", "canForkRecord", "canCloneRecord", "libraryRecords", "librarySeedItems", "librarySeedCount", "libraryLoading", "libraryError", "openLibrary", "closeLibrary", "selectLibrarySection", "selectSourceKind", "selectLibraryTab", "libraryItemId", "libraryItemTitle", "libraryErrorMessage", "libraryEditorConfig", "libraryEditorFields", "librarySeedItemTitle", "newLibraryItem", "cancelLibraryItem", "saveLibraryItem", "deleteLibraryItem", ...seedActionKeys, ...fieldEditorKeys, ...libraryFieldKeys, ...libraryListKeys];
+  "catalogItems", "catalogItem", "referenceSnapshot", "libraryOpen", "librarySection", "sourceKind", "librarySearch", "librarySearchNotes", "librarySeedLimit", "librarySetSearch", "showMoreSeeds", "toggleLibrarySearchNotes", "activeKindHasNotes", "librarySearchFields", "librarySearchLabel", "libraryTab", "libraryDraft", "libraryCloneOf", "libraryErrors", "libraryNotice", "libraryEditorTitle", "libraryTabs", "identityTabs", "activeKind", "activeKindLabel", "canAuthorRecord", "canForkRecord", "canCloneRecord", "libraryRecords", "librarySeedItems", "librarySeedCount", "libraryLoading", "libraryError", "openLibrary", "closeLibrary", "selectLibrarySection", "selectSourceKind", "selectLibraryTab", "libraryItemId", "libraryItemTitle", "libraryInspect", "libraryErrorMessage", "libraryEditorConfig", "libraryEditorFields", "librarySeedItemTitle", "newLibraryItem", "cancelLibraryItem", "saveLibraryItem", "deleteLibraryItem", ...seedActionKeys, ...fieldEditorKeys, ...libraryFieldKeys, ...libraryListKeys, ...inspectKeys];

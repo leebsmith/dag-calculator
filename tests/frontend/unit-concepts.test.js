@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { artifact } from "../guards/util.js";
-import { resolvePresentation } from "../../frontend/src/views/registry/concepts.js";
+import {
+  conceptForPath,
+  resolvePresentation,
+} from "../../frontend/src/views/registry/concepts.js";
 import { resolveCollectionColumns } from "../../frontend/src/views/producer/projection.js";
 import { registry } from "../../frontend/src/views/registry/index.js";
 import { createFindingFormatter } from "../../frontend/src/views/producer/finding.js";
@@ -37,6 +40,35 @@ test("the bill is coarse and trace malts are fine", () => {
     resolvePresentation({ path: "grist.trace_malts.mass_kg", dimension: "mass", unitMode: { mass: "lb" } }).unitId,
     "oz"
   );
+});
+
+test("the bill concept covers the extract and sugar row masses", () => {
+  for (const path of [
+    "grist.major_malts.extract_kg",
+    "batch.sugars.mass_kg",
+    "batch.sugars.resolved_mass_kg",
+  ]) {
+    assert.equal(conceptForPath(path)?.id, "bill", path);
+  }
+
+  const unitMode = { "concept.bill": "oz" };
+  const major = resolveCollectionColumns(
+    ARTIFACT,
+    registry,
+    "grist.major_malts",
+    { columns: ["mass_kg", "extract_kg"] },
+    unitMode
+  );
+  assert.deepEqual(major.map((column) => column.unit), ["oz", "oz"]);
+
+  const sugar = resolveCollectionColumns(
+    ARTIFACT,
+    registry,
+    "batch.sugars",
+    { columns: ["mass_kg", "resolved_mass_kg"] },
+    unitMode
+  );
+  assert.deepEqual(sugar.map((column) => column.unit), ["oz", "oz"]);
 });
 
 test("the dose declares metric fine regardless of the master", () => {

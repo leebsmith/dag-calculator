@@ -61,7 +61,10 @@ export const CONCEPTS = {
     paths: [
       "grist.total_mass",
       "grist.major_malts.mass_kg",
+      "grist.major_malts.extract_kg",
       "grist.sugars_mass",
+      "batch.sugars.mass_kg",
+      "batch.sugars.resolved_mass_kg",
       "batch.sugar_extract_total",
     ],
   },

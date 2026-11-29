@@ -8,13 +8,25 @@ import {
 } from "./catalogDraft.js";
 import { traceEditorFieldActions } from "./traceEditor.js";
 import { FERMENTABLE_NODES as N } from "../../views/registry/fermentables.js";
-import { countLabel } from "../../utils.js";
+import { conceptForKey, resolvePresentation } from "../../views/registry/concepts.js";
+import { MASS_UNIT_CYCLE } from "../../views/registry/units.js";
+import { countLabel, cycleUnit } from "../../utils.js";
 import {
   gristSectionMeta,
   maltGroupMeta,
   maltItemMeta,
 } from "../../views/producer/gristRows.js";
 import { makeTraceMaltRow } from "../../views/producer/traceMaltRows.js";
+
+const TRACE_MASS = conceptForKey("concept.trace");
+
+function traceMassPresentation(view) {
+  return resolvePresentation({
+    path: TRACE_MASS.paths[0],
+    dimension: TRACE_MASS.dimension,
+    unitMode: view.unitMode,
+  });
+}
 
 const TRACE_CONFIG = {
   prefix: "trace",
@@ -63,6 +75,13 @@ export function createTraceMaltsCard({ getView }) {
       view.traceSectionOpen = !view.traceSectionOpen;
     },
 
+    toggleTraceMassUnit() {
+      const view = getView();
+      const inherited = traceMassPresentation(view).unitId;
+      const next = cycleUnit(MASS_UNIT_CYCLE, view.traceMassUnit);
+      view.setFieldUnit(TRACE_MASS.key, next === inherited ? null : next);
+    },
+
     traceField(id) {
       return (getView().fieldsBySlice[N.slice] ?? []).find((f) => f.id === id) ?? null;
     },
@@ -92,6 +111,18 @@ export function createTraceMaltsCard({ getView }) {
         return actions.traceField(N.traceMass);
       },
     },
+    traceMassUnit: {
+      configurable: true,
+      get() {
+        return traceMassPresentation(getView()).unitId;
+      },
+    },
+    traceMassCustomized: {
+      configurable: true,
+      get() {
+        return traceMassPresentation(getView()).customized;
+      },
+    },
     traceDraftMassDisplay: {
       configurable: true,
       get() {
@@ -118,6 +149,9 @@ export const KEYS = [
   "traceMaltRows",
   "traceSectionOpen",
   "toggleTraceSection",
+  "traceMassUnit",
+  "traceMassCustomized",
+  "toggleTraceMassUnit",
   "traceSectionMeta",
   "traceField",
   "traceMaltField",

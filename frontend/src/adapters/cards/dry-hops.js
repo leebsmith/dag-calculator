@@ -8,11 +8,15 @@ import { displayValue } from "../../views/producer.js";
 import { defaultApplication, defaultContact } from "../../views/dryHopSchedule.js";
 import { DRY_HOP_NODES as N, DRY_HOP_VALUE_LABELS } from "../../views/registry/dry-hops.js";
 import { HOP_NODES as H } from "../../views/registry/hops.js";
+import { HOP_MASS_KEY } from "../../views/hopsLogic.js";
 import { resolvePresentation } from "../../views/registry/concepts.js";
+import { MASS_UNIT_CYCLE } from "../../views/registry/units.js";
 import { DRY_HOP_FORMS } from "../../views/producer/hopRows.js";
 import {
   countLabel,
+  cycleUnit,
   firstNonEmptyString,
+  formatWithDecimals,
   optionLabel,
   resultCounter,
 } from "../../utils.js";
@@ -81,14 +85,8 @@ function dryHopDraftConfig(ctx) {
   };
 }
 
-function dryHopActions({ artifact, getView }) {
-  const actions = {
-    dryHopRows: [],
-    dryHopSectionOpen: true,
-    dryHopProductOptions: dryHopOptions(artifact, "hop_product_form", DRY_HOP_FORM_VALUES),
-
-    dryHopTitle,
-
+function dryHopMassActions({ artifact, getView }) {
+  return {
     dryHopMassValue(row) {
       const view = getView();
       const unitId = resolvePresentation({
@@ -99,6 +97,21 @@ function dryHopActions({ artifact, getView }) {
       const kg = row?.mass_kg;
       if (typeof kg !== "number" || !Number.isFinite(kg)) return "";
       return displayValue(artifact, "mass", unitId, kg);
+    },
+
+    dryHopMassDisplay(row) {
+      const view = getView();
+      const presentation = resolvePresentation({
+        path: H.totalMass,
+        dimension: "mass",
+        unitMode: view.unitMode,
+      });
+      const kg = row?.mass_kg;
+      if (typeof kg !== "number" || !Number.isFinite(kg)) return "";
+      return formatWithDecimals(
+        displayValue(artifact, "mass", presentation.unitId, kg),
+        presentation.decimals
+      );
     },
 
     setDryHopDraftMass(index, value) {
@@ -115,6 +128,28 @@ function dryHopActions({ artifact, getView }) {
         : null;
       getView().patchDraftRow(index, { mass_kg: kg });
     },
+
+    toggleDryHopMassUnit() {
+      const view = getView();
+      const inherited = resolvePresentation({
+        path: H.totalMass,
+        dimension: "mass",
+        unitMode: view.unitMode,
+      }).unitId;
+      const next = cycleUnit(MASS_UNIT_CYCLE, view.dryHopMassUnit);
+      view.setFieldUnit(HOP_MASS_KEY, next === inherited ? null : next);
+    },
+  };
+}
+
+function dryHopActions({ artifact, getView }) {
+  const actions = {
+    dryHopRows: [],
+    dryHopSectionOpen: true,
+    dryHopProductOptions: dryHopOptions(artifact, "hop_product_form", DRY_HOP_FORM_VALUES),
+
+    dryHopTitle,
+    ...dryHopMassActions({ artifact, getView }),
 
     toggleDryHopSection() {
       const view = getView();
@@ -161,6 +196,16 @@ function dryHopDescriptors(getView) {
           dimension: "mass",
           unitMode: getView().unitMode,
         }).symbol;
+      },
+    },
+    dryHopMassCustomized: {
+      configurable: true,
+      get() {
+        return resolvePresentation({
+          path: H.totalMass,
+          dimension: "mass",
+          unitMode: getView().unitMode,
+        }).customized;
       },
     },
     dryHopSectionMeta: {
@@ -290,7 +335,10 @@ export const KEYS = [
   "dryHopProductOptions",
   "dryHopMassUnit",
   "dryHopMassSymbol",
+  "dryHopMassCustomized",
   "dryHopMassValue",
+  "dryHopMassDisplay",
+  "toggleDryHopMassUnit",
   "setDryHopDraftMass",
   "dryHopTitle",
   "dryHopTypeLabel",
