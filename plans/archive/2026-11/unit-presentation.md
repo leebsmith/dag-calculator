@@ -12,7 +12,7 @@ status: done (archived 2026-11)
 
 <!-- claims: proposed dose.mass dose.volume -->
 
-Status: done (archived 2026-11). Supersedes the auto-display direction in `plans/unit-scaling.md`:
+Status: done (archived 2026-11). Supersedes the auto-display direction in `plans/archive/2026-11/unit-scaling.md`:
 the family/rung split is adopted, but magnitude auto-display is **not** a general
 readout policy — it is restricted to the Purchases section of the report.
 
@@ -218,7 +218,7 @@ ladders, non-dimension concepts and dropped rungs. It is replaced by:
 ## 9. Docs to update in the same change
 
 - `docs/adsco/ui.md` (the fieldset/plot unit rule).
-- `plans/unit-scaling.md` (superseded; auto restricted to purchases).
+- `plans/archive/2026-11/unit-scaling.md` (superseded; auto restricted to purchases).
 - `docs/report-bundle.md`, `docs/report-renderer.md` (prefs and frozen strings).
 - `docs/hops/dry-hop-schedule.md` and `docs/hops/README.md` (canonical dry-hop
   mass, dropped `ml`).

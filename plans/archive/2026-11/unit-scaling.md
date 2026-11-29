@@ -6,7 +6,7 @@ target_repo: ~/Development/dag-calculator
 depends_on: []
 blocks: []
 gate: —
-status: superseded by archive/2026-11/unit-presentation.md (families adopted; auto-display restricted to purchases)
+status: superseded by unit-presentation.md (families adopted; auto-display restricted to purchases)
 ---
 
 # Unit Scaling — scale families + auto-display

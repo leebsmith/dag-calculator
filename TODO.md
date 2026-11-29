@@ -98,7 +98,6 @@ tracks only what is outstanding.
 * Realtime cross-tab / multi-device sync (Firestore `onSnapshot`)
 * **Brew-day offline** — cache the frozen bundle, queue note writes. Solving is
   authoring-time; no boundary runs on the brew-day path.
-* Unit scaling (`plans/unit-scaling.md`)
 * Lazy-load seed data (bundle size)
 * **Style-conformance water axis** — nothing scores water against the chosen style today:
   `styleConformance.js` covers only `og`/`fg`/`abv`/`ibu`/`srm` and `styles.json` carries
