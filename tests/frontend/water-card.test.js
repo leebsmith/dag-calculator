@@ -571,7 +571,7 @@ test("prescription suppresses doses that round to zero", withFreshApp((app) => {
   assert.equal(app.waterPrescription.spargeAcidPrescribed, false);
 }));
 
-test("telemetry severity drives the warning count and keeps the full log in details", withFreshApp((app) => {
+test("telemetry severity drives the warning count and the panel's warning list", withFreshApp((app) => {
   app.boundaryExtras["solver.water"] = {
     telemetry: [
       { severity: "WARNING", code: "w", message: "warning message" },
@@ -583,6 +583,7 @@ test("telemetry severity drives the warning count and keeps the full log in deta
 
   assert.equal(app.waterWarningCount, 1);
   assert.equal(app.waterSummary.warningLabel, "1 warning");
+  assert.deepEqual(app.waterSummary.warnings, [{ code: "w", message: "warning message" }]);
   assert.equal(app.waterDetails.telemetry.length, 3);
 }));
 

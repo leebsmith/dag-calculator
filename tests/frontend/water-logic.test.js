@@ -10,6 +10,7 @@ import {
   optionLabelFor,
   severityRank,
   waterTargetOptionsOf,
+  waterWarnings,
 } from "../../frontend/src/views/waterLogic.js";
 
 test("ionDelta subtracts numeric targets and rejects missing sides", () => {
@@ -80,6 +81,27 @@ test("severityRank orders known severities and defaults unknown ones to zero", (
   assert.equal(severityRank("NOTE"), 1);
   assert.equal(severityRank("INFO"), 0);
   assert.equal(severityRank("unknown"), 0);
+});
+
+test("waterWarnings keeps WARNING entries once, in order, and drops the rest", () => {
+  const log = [
+    { severity: "ERROR", code: "e", message: "hard failure" },
+    { severity: "WARNING", code: "w1", message: "calcium below floor" },
+    { severity: "INFO", code: "i", message: "routed" },
+    { severity: "WARNING", code: "w2", message: "calcium below floor" },
+    { severity: "WARNING", code: "w3", message: "  " },
+    { severity: "NOTE", code: "n", message: "lp relaxation" },
+    { severity: "WARNING", code: "w4", message: "mash pH high" },
+  ];
+  assert.deepEqual(waterWarnings(log), [
+    { code: "w1", message: "calcium below floor" },
+    { code: "w4", message: "mash pH high" },
+  ]);
+});
+
+test("waterWarnings treats an absent log as no warnings", () => {
+  assert.deepEqual(waterWarnings(undefined), []);
+  assert.deepEqual(waterWarnings([]), []);
 });
 
 test("waterTargetOptionsOf builds sorted preset options without mutating the cache", () => {

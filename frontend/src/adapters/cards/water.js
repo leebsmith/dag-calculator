@@ -21,6 +21,7 @@ import {
   waterPlanView,
   waterTargetOptionsOf,
   waterVerdictView,
+  waterWarnings,
 } from "../../views/waterLogic.js";
 import { floorNotice, phStatusLabel, routeLine, targetWarning } from "../../views/waterMessages.js";
 import { ionRows } from "../../views/waterRows.js";
@@ -138,8 +139,7 @@ export function refreshWaterCard(app, ctx) {
         `${spargeDoseText ? `Add ${spargeDoseText} only.` : "No additions — underlet with untreated water."} ${fmtL(deliveredSparge)} ships.`;
 
     const telemetry = waterLog(ctx.boundaryError?.messages, ctx.waterTelemetry?.telemetry);
-    const warningCount = telemetry.filter((t) => t?.severity === "WARNING").length;
-
+    const warnings = waterWarnings(telemetry);
     const doseVolumeField = fieldOr(ctx.fieldsById, N.vHltTreat);
     const residualField = fieldOr(ctx.fieldsById, N.residualHlt);
 
@@ -200,7 +200,7 @@ export function refreshWaterCard(app, ctx) {
       error: ctx.boundaryError ?? null,
     };
 
-    app.waterWarningCount = warningCount;
+    app.waterWarningCount = warnings.length;
 
     app.waterSummary = {
       mode: route,
@@ -223,15 +223,15 @@ export function refreshWaterCard(app, ctx) {
       ratioBasis,
       ratioLine,
       telemetry,
-      warningCount,
-      warningLabel: warningCount === 1 ? "1 warning" : `${warningCount} warnings`,
+      warnings,
+      warningLabel: warnings.length === 1 ? "1 warning" : `${warnings.length} warnings`,
       instructionSetup,
       instructionDoughIn,
       instructionSparge,
     };
   } catch (err) {
     ctx.observability.reportError("waterCard.refresh", err);
-    app.waterSummary = { ...app.waterSummary, notes: [], telemetry: [] };
+    app.waterSummary = { ...app.waterSummary, notes: [], telemetry: [], warnings: [], warningLabel: "0 warnings" };
   }
 }
 

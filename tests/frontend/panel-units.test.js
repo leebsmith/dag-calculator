@@ -28,7 +28,9 @@ test("the water group lists nonzero doses in grams and millilitres", () => {
     "batch.sparge_salted_volume": 40,
     "solver.water.mash_additions.gypsum_kg": 0.00907,
     "solver.water.mash_additions.cacl2_kg": 0,
+    "solver.water.mash_additions.epsom_kg": 0.0021,
     "solver.water.mash_additions.acid_l": 0.0004,
+    "solver.water.sparge_additions.epsom_kg": 0.0009,
     "solver.water.sparge_additions.acid_l": 0,
   };
   const panel = buildPanel({
@@ -40,8 +42,11 @@ test("the water group lists nonzero doses in grams and millilitres", () => {
   const rows = Object.fromEntries(water.rows.map((row) => [row.label, row.display]));
 
   assert.equal(rows["Mash gypsum"], "9.1 g");
+  assert.equal(rows["Mash Epsom salt"], "2.1 g");
+  assert.equal(rows["Sparge Epsom salt"], "0.9 g");
   assert.equal(rows["Mash acid"], "0.4 mL");
   assert.equal(rows["pH status"], "Optimal");
   assert.equal("Mash calcium chloride" in rows, false, "a zero dose is not listed");
+  assert.equal("Mash table salt" in rows, false, "an unreported dose is not listed");
   assert.equal("Sparge acid" in rows, false, "a zero dose is not listed");
 });

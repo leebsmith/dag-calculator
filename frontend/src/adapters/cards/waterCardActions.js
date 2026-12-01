@@ -52,7 +52,7 @@ function initialState() {
       residualHlt: null,
       notModelled: "",
       telemetry: [],
-      warningCount: 0,
+      warnings: [],
       warningLabel: "0 warnings",
     },
 

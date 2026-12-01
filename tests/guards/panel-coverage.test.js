@@ -114,7 +114,7 @@ test("the groups are one exclusive accordion", () => {
 test("every water addition resolves to its small unit", () => {
   const water = groups.find((group) => group.id === "water");
   const additions = water.rows.filter((row) => /additions\..*_(kg|l)$/.test(row.path));
-  assert.equal(additions.length, 4, "a water addition row is missing from the group");
+  assert.equal(additions.length, 16, "a water addition row is missing from the group");
 
   for (const row of additions) {
     const expected = row.path.endsWith("_kg") ? "g" : "ml";
@@ -128,8 +128,25 @@ test("dose rows are hidden when zero", () => {
   const water = groups.find((group) => group.id === "water");
   const doses = water.rows.filter((row) => row.hideZero);
   assert.deepEqual(
-    doses.map((row) => row.path.split(".").pop()),
-    ["gypsum_kg", "cacl2_kg", "acid_l", "acid_l"]
+    doses.map((row) => row.path.split(".").slice(-2).join(".")),
+    [
+      "mash_additions.gypsum_kg",
+      "mash_additions.cacl2_kg",
+      "mash_additions.epsom_kg",
+      "mash_additions.nacl_kg",
+      "mash_additions.acid_l",
+      "mash_additions.baking_soda_kg",
+      "mash_additions.chalk_kg",
+      "mash_additions.pickling_lime_kg",
+      "sparge_additions.gypsum_kg",
+      "sparge_additions.cacl2_kg",
+      "sparge_additions.epsom_kg",
+      "sparge_additions.nacl_kg",
+      "sparge_additions.acid_l",
+      "sparge_additions.baking_soda_kg",
+      "sparge_additions.chalk_kg",
+      "sparge_additions.pickling_lime_kg",
+    ]
   );
 });
 

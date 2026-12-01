@@ -45,17 +45,19 @@ practice. The band and the mash-pH objective carry a `seed` badge while their
 value is inherited and a `↺` reset once it has been authored.
 
 The prescription (dosing volume, residual HLT, nonzero mash/sparge additions and
-the destination basis) and the details (telemetry log, ratio basis, not-modelled
-caveat, abnormal boundary status) are **panel determinations**: the Water group
-holds the pH, status, residual, salted-sparge volume and the principal additions,
-and the report carries the full log. A nonzero sparge acid dose still carries the
-note `Sparge acid prescribed to keep sparge pH ≤ 5.80` in the report.
+the destination basis) and the solve's warning lines are **panel determinations**:
+the Water group holds the pH, status, residual, salted-sparge volume, every
+nonzero treatment dose for both destinations (gypsum, calcium chloride, Epsom
+salt, table salt, acid and the alkaline agents), and the warning messages; the
+full telemetry log, the ratio basis and the not-modelled caveat live in the
+report. A nonzero sparge acid dose still carries the note `Sparge acid prescribed
+to keep sparge pH ≤ 5.80` in the report.
 
 The source report picker carries identity only; source ions render solely in the
 grid's Source column. Predicted pH/status is a Water group determination and is
-not repeated in the fieldset. The warning badge counts WARNING + ERROR telemetry
-entries and opens
-Details; INFO and NOTE entries remain in the full log.
+not repeated in the fieldset. The warning badge counts the WARNING telemetry
+entries and opens the Water group, whose warning lines print those messages above
+the surplus note; INFO and NOTE entries remain in the full log.
 
 ### Precision
 

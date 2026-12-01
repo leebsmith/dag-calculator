@@ -141,6 +141,28 @@ export function waterLog(errorMessages, telemetry) {
 }
 
 /**
+ * The advisory warnings a solve carried, deduped by message. The badge count and
+ * the panel's warning list both derive from this one projection, so the link can
+ * never promise a line it does not print.
+ *
+ * @pure
+ * @param {ReadonlyArray<object>|null|undefined} entries
+ * @returns {ReadonlyArray<{ readonly code: string, readonly message: string }>}
+ */
+export function waterWarnings(entries) {
+  const seen = new Set();
+  const warnings = [];
+  for (const entry of entries ?? []) {
+    if (entry?.severity !== "WARNING") continue;
+    const message = String(entry.message ?? "").trim();
+    if (!message || seen.has(message)) continue;
+    seen.add(message);
+    warnings.push({ code: entry.code ?? "", message });
+  }
+  return warnings;
+}
+
+/**
  * Rank telemetry severities for display ordering.
  *
  * @pure
