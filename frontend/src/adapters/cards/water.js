@@ -108,11 +108,6 @@ export function refreshWaterCard(app, ctx) {
       kettleBlend: N.kettleBlend,
     });
 
-    const notes = [];
-    const surplus = read(N.surplusSpargeCapacity);
-    if (surplus != null && surplus > 0) {
-      notes.push(`Deliverable surplus: ${fmtL(surplus)} beyond the sparge demand.`);
-    }
     const residualHlt = read(N.residualHlt);
 
     const mashDoses = doseRows(ctx.fieldsById, N.mashAdditions, forms);
@@ -216,7 +211,6 @@ export function refreshWaterCard(app, ctx) {
       ions,
       checkedPins: checked,
       valuedPins: valued,
-      notes,
       residualHlt,
       notModelled,
       ratio,
@@ -231,7 +225,7 @@ export function refreshWaterCard(app, ctx) {
     };
   } catch (err) {
     ctx.observability.reportError("waterCard.refresh", err);
-    app.waterSummary = { ...app.waterSummary, notes: [], telemetry: [], warnings: [], warningLabel: "0 warnings" };
+    app.waterSummary = { ...app.waterSummary, telemetry: [], warnings: [], warningLabel: "0 warnings" };
   }
 }
 

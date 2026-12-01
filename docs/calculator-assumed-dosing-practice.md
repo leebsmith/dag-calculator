@@ -129,6 +129,14 @@ the sparge demand, so it includes the undeliverable debt. **Deliverable surplus*
 excludes the debt. They differ by `v_hlt_debt`; the surplus is the number you can
 still run through the bed.
 
+Both are readouts, never findings. The surplus is a rig property — the coil floor
+sets it, not the dosing — so it stays visible in the panel and the report under
+either mode. `OPERATIONAL_HLT_SURPLUS` is the one finding and it speaks only for
+liquor that was actually salted: the water boundary raises it when split mode
+dosed flavour salts into the HLT, and stays silent under `MASH_ONLY` (or any
+batch whose dose is zero), where the surplus volume carries no minerals to leave
+behind.
+
 The fill rule is the batch solver's, not a calculator invention
 (`backend/app/core/batch/hlt.py`, `resolve_hlt_water_budget`): top up to
 whichever is greater, the volume needed to cover the HERMS coil or the volume needed

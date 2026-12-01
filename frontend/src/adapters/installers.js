@@ -155,7 +155,7 @@ export const INSTALLERS = [
   { name: "mash", modules: MASH, keys: mashKeys, partials: ["wall-mash.html", "mash-rests-modal.html"] },
   { name: "brewDay", modules: BREW_DAY, keys: brewDayKeys, partials: ["step-brew-day.html"] },
   { name: "dryHops", modules: DRY_HOPS_AND_CATALOG, keys: dryHopKeys, partials: ["hops-dry-section.html", "modal-dry-hop-editor.html"] },
-  { name: "water", modules: WATER, keys: waterKeys, partials: ["wall-water.html", "water-notes-section.html"] },
+  { name: "water", modules: WATER, keys: waterKeys, partials: ["wall-water.html", "water-warnings-section.html"] },
   { name: "modalFocus", modules: ["frontend/src/adapters/modalFocus.js"], keys: modalFocusKeys },
 ];
 // Cross-owner reads, baselined by Phase 1 of

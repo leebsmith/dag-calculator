@@ -422,13 +422,12 @@ def _emit_operational_findings(
     post_dose: dict[str, float],
     events: list[TelemetryEvent],
     strategy: str,
+    hlt_salted: bool,
 ) -> float:
     """Phase 9: brewhouse diagnostics; returns the residual HLT liquor."""
     residual_hlt = max(0.0, inp.v_hlt_treat_l - inp.v_sparge_demand_l)
-    if inp.v_hlt_treat_l - inp.v_hlt_debt_l - inp.v_sparge_demand_l > 0.0:
-        surplus = inp.v_hlt_treat_l - inp.v_hlt_debt_l - inp.v_sparge_demand_l
-        events.append(hlt_surplus(surplus))
-
+    if hlt_salted and residual_hlt - inp.v_hlt_debt_l > 0.0:
+        events.append(hlt_surplus(residual_hlt - inp.v_hlt_debt_l))
     # Magnesium threshold check
     mg_added = added.get("mg", 0.0)
     mg_total = post_dose.get("mg", 0.0)
@@ -563,7 +562,8 @@ def _solve(inp: WaterChemistryInput, events: list[TelemetryEvent]) -> WaterChemi
         )
 
     # 9. Brewhouse diagnostics and guardrail checks
-    residual_hlt = _emit_operational_findings(inp, added, post_dose, events, resolved_strat)
+    hlt_salted = any(grams > 0.0 for grams in allocation.sparge_dose_g.values())
+    residual_hlt = _emit_operational_findings(inp, added, post_dose, events, resolved_strat, hlt_salted)
 
     warnings, notes = derive_findings(events)
 

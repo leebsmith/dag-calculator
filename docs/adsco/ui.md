@@ -46,18 +46,19 @@ value is inherited and a `↺` reset once it has been authored.
 
 The prescription (dosing volume, residual HLT, nonzero mash/sparge additions and
 the destination basis) and the solve's warning lines are **panel determinations**:
-the Water group holds the pH, status, residual, salted-sparge volume, every
-nonzero treatment dose for both destinations (gypsum, calcium chloride, Epsom
-salt, table salt, acid and the alkaline agents), and the warning messages; the
-full telemetry log, the ratio basis and the not-modelled caveat live in the
-report. A nonzero sparge acid dose still carries the note `Sparge acid prescribed
-to keep sparge pH ≤ 5.80` in the report.
+the Water group holds the pH, status, the liquor left in the HLT, the deliverable
+surplus, the salted-sparge volume, every nonzero treatment dose for both
+destinations (gypsum, calcium chloride, Epsom salt, table salt, acid and the
+alkaline agents), and the warning messages; the full telemetry log, the ratio
+basis and the not-modelled caveat live in the report. A nonzero sparge acid dose
+still carries the note `Sparge acid prescribed to keep sparge pH ≤ 5.80` in the
+report.
 
 The source report picker carries identity only; source ions render solely in the
 grid's Source column. Predicted pH/status is a Water group determination and is
 not repeated in the fieldset. The warning badge counts the WARNING telemetry
-entries and opens the Water group, whose warning lines print those messages above
-the surplus note; INFO and NOTE entries remain in the full log.
+entries and opens the Water group, which prints those messages above its
+readouts; INFO and NOTE entries remain in the full log.
 
 ### Precision
 

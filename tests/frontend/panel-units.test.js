@@ -26,6 +26,7 @@ test("the water group lists nonzero doses in grams and millilitres", () => {
     "solver.water.prescription.mash_ph_status": "OPTIMAL",
     "solver.water.prescription.residual_hlt_water_l": 25,
     "batch.sparge_salted_volume": 40,
+    "batch.surplus_sparge_capacity": 1,
     "solver.water.mash_additions.gypsum_kg": 0.00907,
     "solver.water.mash_additions.cacl2_kg": 0,
     "solver.water.mash_additions.epsom_kg": 0.0021,
@@ -46,7 +47,23 @@ test("the water group lists nonzero doses in grams and millilitres", () => {
   assert.equal(rows["Sparge Epsom salt"], "0.9 g");
   assert.equal(rows["Mash acid"], "0.4 mL");
   assert.equal(rows["pH status"], "Optimal");
+  assert.equal(rows["Liquor left in the HLT"], "6.6 gal");
+  assert.equal(rows["Deliverable surplus"], "0.3 gal");
   assert.equal("Mash calcium chloride" in rows, false, "a zero dose is not listed");
   assert.equal("Mash table salt" in rows, false, "an unreported dose is not listed");
   assert.equal("Sparge acid" in rows, false, "a zero dose is not listed");
+});
+
+test("a zero deliverable surplus is not listed", () => {
+  const panel = buildPanel({
+    artifact: ARTIFACT,
+    read: () => null,
+    format: format(),
+  });
+  const water = panel.groups.find((group) => group.id === "water");
+  assert.equal(
+    water.rows.some((row) => row.label === "Deliverable surplus"),
+    false,
+    "a batch with no surplus hides the row"
+  );
 });

@@ -48,7 +48,6 @@ function initialState() {
       ions: [],
       checkedPins: [],
       valuedPins: [],
-      notes: [],
       residualHlt: null,
       notModelled: "",
       telemetry: [],

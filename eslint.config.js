@@ -146,7 +146,7 @@ const GRAMMAR_COMPLEXITY = {
 const LIFECYCLE_COMPLEXITY = {
   "adapters/boundaryRunner.js": 25,
   "adapters/cards/catalogDraft.js": 16,
-  "adapters/cards/water.js": 32,
+  "adapters/cards/water.js": 30,
   "adapters/fieldAttribution.js": 18,
   "adapters/stepAdapter.js": 9,
   "adapters/stepView.js": 19,
@@ -162,7 +162,7 @@ const LIFECYCLE_COMPLEXITY = {
 
 const STATEMENT_PINS = {
   "adapters/boundaryRunner.js": 60,
-  "adapters/cards/water.js": 62,
+  "adapters/cards/water.js": 58,
   "adapters/stepAdapter.js": 32,
   "engine/sha256.js": 44,
   "main.js": 8,
@@ -194,7 +194,7 @@ const FILE_LINE_PINS = {
   "adapters/cards/hops.js": 382,
   "adapters/installers.js": 396,
   "adapters/cards/late-additions.js": 296,
-  "adapters/cards/water.js": 266,
+  "adapters/cards/water.js": 260,
   "adapters/stepAdapter.js": 437,
   "views/producer/stylePlot.js": 193,
   "views/hopsLogic.js": 403,

@@ -36,7 +36,6 @@ export const WATER_NODES = {
   vRun2: "solver.batch.cascade.v_run2",
   vSparge: "solver.batch.cascade.v_sparge",
   hltStart: "batch.hlt_starting_volume_l",
-  surplusSpargeCapacity: "batch.surplus_sparge_capacity",
   residualHlt: "solver.water.prescription.residual_hlt_water_l",
   mashAdditions: "solver.water.mash_additions",
   spargeAdditions: "solver.water.sparge_additions",

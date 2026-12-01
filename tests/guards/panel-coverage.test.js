@@ -101,7 +101,7 @@ test("the rig facts are read-only identity paths", () => {
 
 test("each group is addressable for a wall hand-off", () => {
   assert.match(read(PANEL), /:data-panel-group="group\.id"/);
-  assert.match(read(PANEL), /water-notes-section\.html/);
+  assert.match(read(PANEL), /water-warnings-section\.html/);
 });
 
 test("the groups are one exclusive accordion", () => {
@@ -130,6 +130,7 @@ test("dose rows are hidden when zero", () => {
   assert.deepEqual(
     doses.map((row) => row.path.split(".").slice(-2).join(".")),
     [
+      "batch.surplus_sparge_capacity",
       "mash_additions.gypsum_kg",
       "mash_additions.cacl2_kg",
       "mash_additions.epsom_kg",

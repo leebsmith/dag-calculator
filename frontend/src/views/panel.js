@@ -105,7 +105,8 @@ export const groups = [
     title: "Water",
     rows: [
       { path: "solver.water.prescription.mash_ph_status", label: "pH status", case: "sentence" },
-      { path: "solver.water.prescription.residual_hlt_water_l", label: "Treated liquor left" },
+      { path: "solver.water.prescription.residual_hlt_water_l", label: "Liquor left in the HLT" },
+      { path: "batch.surplus_sparge_capacity", label: "Deliverable surplus", hideZero: true },
       { path: "batch.sparge_salted_volume", label: "Salted sparge volume" },
       { path: "solver.batch.hlt.v_hlt_top_up", label: "HLT top-up" },
       // Every nonzero treatment dose, both destinations, in the report's order:

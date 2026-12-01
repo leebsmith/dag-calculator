@@ -339,6 +339,41 @@ def test_mash_only_zeroes_sparge_salts_but_keeps_acid():
     assert resp.sparge_additions.acid_l > 0.0
 
 
+def test_mash_only_leaves_no_mineral_surplus_to_report():
+    # The default fixture targets a 2 L surplus (10 L HLT, 8 L demand). Under
+    # MASH_ONLY the HLT carries no flavour salts, so nothing mineral is stranded
+    # and the surplus stays a volume readout.
+    req = make_water_request(salt_distribution=SaltDistribution.MASH_ONLY)
+    resp = solve_water_request(req)
+    codes = {event["code"] for event in resp.telemetry}
+    assert "OPERATIONAL_HLT_SURPLUS" not in codes
+    assert not any("HLT surplus" in warning for warning in resp.warnings)
+    assert resp.prescription.residual_hlt_water_l == pytest.approx(2.0)
+
+
+def test_split_mode_reports_the_salted_surplus():
+    req = make_water_request(salt_distribution=SaltDistribution.PROPORTIONAL)
+    resp = solve_water_request(req)
+    surplus = [
+        event for event in resp.telemetry if event["code"] == "OPERATIONAL_HLT_SURPLUS"
+    ]
+    assert len(surplus) == 1
+    assert surplus[0]["severity"] == "WARNING"
+    assert surplus[0]["context"]["surplus_l"] == pytest.approx(2.0)
+
+
+def test_a_zero_dose_leaves_no_mineral_surplus_even_in_split_mode():
+    # BASELINE bypasses mineral dosing entirely; the HLT is source water, so the
+    # surplus has no minerals to strand.
+    req = make_water_request(
+        salt_distribution=SaltDistribution.PROPORTIONAL, strategy=WaterStrategy.BASELINE
+    )
+    resp = solve_water_request(req)
+    assert resp.sparge_additions.gypsum_kg == 0.0
+    codes = {event["code"] for event in resp.telemetry}
+    assert "OPERATIONAL_HLT_SURPLUS" not in codes
+
+
 def test_proportional_doses_the_hlt():
     req = make_water_request(salt_distribution=SaltDistribution.PROPORTIONAL)
     resp = solve_water_request(req)
