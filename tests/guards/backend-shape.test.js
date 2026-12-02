@@ -21,7 +21,7 @@ const PINS = {
   "backend/app/core/hop_solver.py": 786,
   "backend/app/core/batch/orchestration.py": 738,
   "backend/app/main.py": 720,
-  "backend/app/core/water/telemetry.py": 602,
+  "backend/app/core/water/telemetry.py": 477,
   "backend/app/core/water/orchestration.py": 591,
   "backend/app/schemas/recipe_import.py": 550,
   "backend/app/schemas/boundary.py": 501,

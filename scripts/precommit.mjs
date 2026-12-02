@@ -32,6 +32,15 @@ export const GENERATORS = [
     outputs: ["frontend/src/views/registry/generated.js"],
   },
   {
+    name: "telemetry copy",
+    command: process.execPath,
+    args: ["scripts/emit-telemetry-copy.mjs"],
+    outputs: [
+      "frontend/src/views/registry/telemetry.generated.js",
+      "backend/app/core/water/telemetry_copy_data.py",
+    ],
+  },
+  {
     name: "surface manifest",
     command: process.execPath,
     args: ["scripts/emit-surface.mjs"],

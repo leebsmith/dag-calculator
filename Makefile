@@ -236,6 +236,7 @@ generate:
 	node scripts/emit-artifact-inventory.mjs
 	node scripts/emit-ownership-index.mjs
 	node scripts/emit-registry.mjs
+	node scripts/emit-telemetry-copy.mjs
 	node scripts/emit-surface.mjs
 	node scripts/emit-artifact-arc.mjs
 	node scripts/emit-report-bundle-glossary.mjs

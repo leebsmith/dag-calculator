@@ -61,8 +61,10 @@ entries and opens the Water group, which prints them above its readouts; INFO an
 NOTE entries remain in the full log. A finding whose text embeds a figure is
 restated there as its consequence — the surplus line names the stranded minerals
 and leaves the volume to the readout beside it — so the panel never prints a
-metric number next to its unit-aware readouts. The report keeps the solver's own
-sentence and figure.
+metric number next to its unit-aware readouts. Every water finding sentence,
+including the surplus line, lives in `data/telemetry-copy.json`; the solver
+renders the report's sentence from that catalog and the panel renders its own
+from the same file, and the report keeps the solver's figure.
 
 ### Precision
 

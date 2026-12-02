@@ -5,6 +5,7 @@
 
 import { formatWithDecimals } from "../utils.js";
 import { WATER_IONS } from "./registry/water.js";
+import { TELEMETRY_PANEL_COPY } from "./registry/telemetry.generated.js";
 
 export const WATER_STATUS = {
   held: "Held",
@@ -119,10 +120,9 @@ export function phLine(uncorrectedPh, correctedPh, mashRows, spargeRows) {
 
 // The panel restates a solver warning as the consequence it describes, never as
 // a second copy of a quantity: the figure already lives in the readout beside
-// it, in the reader's units. Codes without an entry keep the solver's sentence.
-export const WATER_WARNING_LINES = {
-  OPERATIONAL_HLT_SURPLUS: "Surplus minerals will be left behind in the HLT.",
-};
+// it, in the reader's units. The copy is data-owned (`data/telemetry-copy.json`,
+// generated above); codes without an entry keep the solver's sentence.
+export const WATER_WARNING_LINES = TELEMETRY_PANEL_COPY;
 
 export function waterWarningLine(warning) {
   return WATER_WARNING_LINES[warning?.code] ?? warning?.message ?? "";

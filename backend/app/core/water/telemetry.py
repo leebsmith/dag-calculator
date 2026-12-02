@@ -3,18 +3,21 @@
 Every user-facing finding is a ``TelemetryEvent``; ``warnings`` and ``notes`` on
 the boundary response are projections of that single stream rather than a second
 wording of the same fact (``derive_findings``). Adding a finding is one factory
-edit plus its entry in ``TELEMETRY_CODES``.
+edit plus its entry in ``TELEMETRY_CODES`` and ``data/telemetry-copy.json``.
 
-Factories take measurements; the thresholds and policy wording live here so a
-message cannot drift from the guardrail it reports.
+Factories take measurements. The sentence a reader sees lives in the copy
+catalog, resolved against the published ``context`` plus the model's named
+constants, so this module carries no prose and a threshold quoted in copy is
+still the constant the solver applies.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.core import telemetry_copy
 from app.core.water.constants import (
     HARD_MAGNESIUM_MAX_PPM,
     HARD_SULFATE_MAX_PPM,
@@ -68,10 +71,20 @@ class TelemetryEvent:
 
 
 def _event(
-    code: str, category: str, severity: str, message: str, **context: Any
+    code: str,
+    category: str,
+    severity: str,
+    render: Mapping[str, Any] | None = None,
+    **context: Any,
 ) -> TelemetryEvent:
+    """One event: copy rendered from the catalog, measurements published as context."""
+    values = {**context, **(render or {})}
     return TelemetryEvent(
-        code=code, category=category, severity=severity, message=message, context=context
+        code=code,
+        category=category,
+        severity=severity,
+        message=telemetry_copy.render(code, values),
+        context=context,
     )
 
 
@@ -81,47 +94,19 @@ def _event(
 
 
 def router_mode_1_linear_flavor() -> TelemetryEvent:
-    return _event(
-        "ROUTER_MODE_1_LINEAR_FLAVOR",
-        ROUTER,
-        INFO,
-        "Routed to Linear Minimalist Engine (Mode 1: Flavor Balance). Order: "
-        "satisfy the flavor equalities, hold the calcium band, prefer gypsum, "
-        "minimize magnesium, then minimize added ion load.",
-    )
+    return _event("ROUTER_MODE_1_LINEAR_FLAVOR", ROUTER, INFO)
 
 
 def router_mode_2_hybrid_buffer(agent: str) -> TelemetryEvent:
-    return _event(
-        "ROUTER_MODE_2_HYBRID_BUFFER",
-        ROUTER,
-        INFO,
-        "Routed to Hybrid Optimization Engine (Mode 2: Ratio + Buffer). Objective: "
-        "Minimizing flavor salts via Linear Programming while allocating structural "
-        f"alkalinity via {agent} and secondary acid neutralization.",
-    )
+    return _event("ROUTER_MODE_2_HYBRID_BUFFER", ROUTER, INFO, {"agent": agent})
 
 
 def router_mode_3_nonlinear_clone() -> TelemetryEvent:
-    return _event(
-        "ROUTER_MODE_3_NONLINEAR_CLONE",
-        ROUTER,
-        INFO,
-        "Routed to Non-Linear Cloner Engine (Mode 3: Profile Clone). Objective: "
-        "Minimizing weighted sum of squared errors (SSE) across all 6 ions "
-        "simultaneously.",
-    )
+    return _event("ROUTER_MODE_3_NONLINEAR_CLONE", ROUTER, INFO)
 
 
 def router_mode_4_baseline_only() -> TelemetryEvent:
-    return _event(
-        "ROUTER_MODE_4_BASELINE_ONLY",
-        ROUTER,
-        INFO,
-        "Routed to Baseline Water Correction Engine (Mode 4: Null Targets). Mineral "
-        "salt dosing bypassed (0.0 g). Solving strictly for grist residual alkalinity, "
-        "mash pH, and sparge acidification.",
-    )
+    return _event("ROUTER_MODE_4_BASELINE_ONLY", ROUTER, INFO)
 
 
 def router_mode_5_custom_sparse(pinned_ions: Sequence[str]) -> TelemetryEvent:
@@ -130,8 +115,7 @@ def router_mode_5_custom_sparse(pinned_ions: Sequence[str]) -> TelemetryEvent:
         "ROUTER_MODE_5_CUSTOM_SPARSE",
         ROUTER,
         INFO,
-        "Routed to Dynamic Sparse Linear Engine (Mode 5: Custom Permutation). "
-        f"Pinned targets: {list(pinned_ions)}; floating unconstrained: {floating}.",
+        {"pinned": list(pinned_ions), "floating": floating},
     )
 
 
@@ -141,16 +125,7 @@ def router_mode_5_custom_sparse(pinned_ions: Sequence[str]) -> TelemetryEvent:
 
 
 def calcium_floor_unreachable(actual: float, floor: float) -> TelemetryEvent:
-    return _event(
-        "GUARDRAIL_CALCIUM_FLOOR_UNREACHABLE",
-        GUARDRAIL,
-        WARNING,
-        "Calcium floor unreachable with pinned flavor targets: Resulting Ca2+ "
-        f"({actual:.1f} ppm) is below the {floor:.1f} ppm floor. Flavor equalities took "
-        "precedence.",
-        actual=actual,
-        floor=floor,
-    )
+    return _event("GUARDRAIL_CALCIUM_FLOOR_UNREACHABLE", GUARDRAIL, WARNING, actual=actual, floor=floor)
 
 
 def calcium_floor_overridden(floor: float) -> TelemetryEvent:
@@ -158,23 +133,13 @@ def calcium_floor_overridden(floor: float) -> TelemetryEvent:
         "GUARDRAIL_CALCIUM_FLOOR_OVERRIDDEN",
         GUARDRAIL,
         WARNING,
-        f"User overrode Minimum Calcium Floor to {floor:.1f} ppm (below recommended "
-        f"{RECOMMENDED_CALCIUM_MIN_PPM:.0f} ppm baseline). Verify adequate yeast "
-        "nutrients (zinc/amino acids) are added in the fermenter.",
         floor=floor,
         recommended_min=RECOMMENDED_CALCIUM_MIN_PPM,
     )
 
 
 def calcium_below_floor(actual: float, floor: float) -> TelemetryEvent:
-    return _event(
-        "GUARDRAIL_CALCIUM_BELOW_FLOOR",
-        GUARDRAIL,
-        WARNING,
-        f"Calcium {actual:.1f} ppm is below the {floor:.0f} ppm floor.",
-        actual=actual,
-        floor=floor,
-    )
+    return _event("GUARDRAIL_CALCIUM_BELOW_FLOOR", GUARDRAIL, WARNING, actual=actual, floor=floor)
 
 
 def calcium_above_ceiling(actual: float, ceiling: float, source: float) -> TelemetryEvent:
@@ -182,8 +147,7 @@ def calcium_above_ceiling(actual: float, ceiling: float, source: float) -> Telem
         "GUARDRAIL_CALCIUM_ABOVE_CEILING",
         GUARDRAIL,
         WARNING,
-        f"Calcium {actual:.1f} ppm is above the {ceiling:.0f} ppm ceiling: the "
-        f"source contributes {source:.1f} ppm and the salts {actual - source:.1f} ppm.",
+        {"actual": actual, "added": actual - source},
         ceiling=ceiling,
         source=source,
     )
@@ -194,8 +158,6 @@ def calcium_band_overridden(floor: float, ceiling: float) -> TelemetryEvent:
         "GUARDRAIL_CALCIUM_BAND_OVERRIDDEN",
         GUARDRAIL,
         WARNING,
-        f"Calcium ceiling {ceiling:.1f} ppm is below the {floor:.1f} ppm floor; the band "
-        "collapses to the floor. Raise the ceiling above the minimum.",
         floor=floor,
         ceiling=ceiling,
     )
@@ -206,9 +168,7 @@ def source_contaminant_detected(ion: str, actual: float, limit: float) -> Teleme
         "GUARDRAIL_SOURCE_CONTAMINANT_DETECTED",
         GUARDRAIL,
         WARNING,
-        f"Source water contaminant threshold exceeded: {ion.upper()} is {actual:.2f} ppm "
-        f"(recommended max: {limit:.2f} ppm). Dilution with Reverse Osmosis (RO) water is "
-        "strongly advised.",
+        {"ion_upper": ion.upper()},
         ion=ion,
         actual=actual,
         limit=limit,
@@ -220,10 +180,10 @@ def magnesium_toxicity_ceiling(actual_mg: float, added_mg: float) -> TelemetryEv
         "GUARDRAIL_MAGNESIUM_TOXICITY_CEILING",
         GUARDRAIL,
         WARNING,
-        f"Magnesium above the recommended band: Total Mg2+ reached {actual_mg:.1f} ppm "
-        f"(recommended max: {RECOMMENDED_MAGNESIUM_MAX_PPM:.0f} ppm, hard max: "
-        f"{HARD_MAGNESIUM_MAX_PPM:.0f} ppm). Risk of astringent bitterness or laxative "
-        "defect.",
+        {
+            "recommended_max": RECOMMENDED_MAGNESIUM_MAX_PPM,
+            "hard_max": HARD_MAGNESIUM_MAX_PPM,
+        },
         actual_mg=actual_mg,
         added_mg=added_mg,
     )
@@ -234,9 +194,6 @@ def sulfate_harshness_ceiling(actual_so4: float) -> TelemetryEvent:
         "GUARDRAIL_SULFATE_HARSHNESS_CEILING",
         GUARDRAIL,
         WARNING,
-        f"Sulfate harshness limit exceeded: Total SO4(2-) reached {actual_so4:.1f} ppm. "
-        "Bitterness perception will likely turn dry, metallic, and astringent above "
-        f"{HARD_SULFATE_MAX_PPM:.0f} ppm.",
         actual_so4=actual_so4,
         limit=HARD_SULFATE_MAX_PPM,
     )
@@ -247,9 +204,6 @@ def sodium_above_recommended(actual_na: float) -> TelemetryEvent:
         "GUARDRAIL_SODIUM_ABOVE_RECOMMENDED",
         GUARDRAIL,
         WARNING,
-        f"Sodium above the recommended maximum: Total Na+ reached {actual_na:.1f} ppm "
-        f"(recommended max {RECOMMENDED_SODIUM_MAX_PPM:.0f} ppm). Table salt and baking "
-        "soda raise it; Gose and stout may go higher by design.",
         actual_na=actual_na,
         limit=RECOMMENDED_SODIUM_MAX_PPM,
     )
@@ -260,9 +214,6 @@ def chloride_above_recommended(actual_cl: float) -> TelemetryEvent:
         "GUARDRAIL_CHLORIDE_ABOVE_RECOMMENDED",
         GUARDRAIL,
         WARNING,
-        f"Chloride above the recommended maximum: Total Cl- reached {actual_cl:.1f} ppm "
-        f"(recommended max {RECOMMENDED_CHLORIDE_MAX_PPM:.0f} ppm). Table salt and calcium "
-        "chloride raise it; malt-forward and hazy beers may go higher by design.",
         actual_cl=actual_cl,
         limit=RECOMMENDED_CHLORIDE_MAX_PPM,
     )
@@ -273,9 +224,7 @@ def ph_model_out_of_range(predicted_ph: float) -> TelemetryEvent:
         "GUARDRAIL_PH_MODEL_OUT_OF_RANGE",
         GUARDRAIL,
         WARNING,
-        f"Predicted mash pH ({predicted_ph:.2f}) is outside the model's calibrated band "
-        f"({MASH_PH_MODEL_MIN:.1f} - {MASH_PH_MODEL_MAX:.1f}); treat it as indicative and "
-        "re-check the target vector and alkalinity inputs.",
+        {"model_min": MASH_PH_MODEL_MIN, "model_max": MASH_PH_MODEL_MAX},
         predicted_ph=predicted_ph,
     )
 
@@ -286,13 +235,7 @@ def ph_model_out_of_range(predicted_ph: float) -> TelemetryEvent:
 
 
 def lp_relaxation_applied() -> TelemetryEvent:
-    return _event(
-        "OPT_LP_RELAXATION_APPLIED",
-        OPTIMIZATION,
-        NOTE,
-        "Calcium band relaxed: the pinned flavor equalities cannot be met while holding "
-        "calcium between the floor and the ceiling. Pinned SO4/Cl preserved.",
-    )
+    return _event("OPT_LP_RELAXATION_APPLIED", OPTIMIZATION, NOTE)
 
 
 def lp_lexicographic_tie_break(epsom_saved_g_per_l: float) -> TelemetryEvent:
@@ -300,22 +243,15 @@ def lp_lexicographic_tie_break(epsom_saved_g_per_l: float) -> TelemetryEvent:
         "OPT_LP_LEXICOGRAPHIC_TIE_BREAK",
         OPTIMIZATION,
         INFO,
-        "Gypsum-first pass applied: the dose prefers gypsum over Epsom salt, removing "
-        f"{epsom_saved_g_per_l:.3f} g/L of Epsom from the added-ion optimum.",
         epsom_saved_g_per_l=epsom_saved_g_per_l,
     )
 
 
-def clone_weighted_compromise(
-    ca_error: float, alk_error: float, na_error: float
-) -> TelemetryEvent:
+def clone_weighted_compromise(ca_error: float, alk_error: float, na_error: float) -> TelemetryEvent:
     return _event(
         "OPT_CLONE_WEIGHTED_COMPROMISE",
         OPTIMIZATION,
         NOTE,
-        "Profile compromise accepted: Prioritized enzymatic ions (Ca2+ error: "
-        f"{ca_error:+.1f} ppm, Alk error: {alk_error:+.1f} ppm); accepted variance on "
-        f"sensory counter-ions (Na+ error: {na_error:+.1f} ppm).",
         ca_error=ca_error,
         alk_error=alk_error,
         na_error=na_error,
@@ -323,22 +259,11 @@ def clone_weighted_compromise(
 
 
 def clone_constraint_relaxed() -> TelemetryEvent:
-    return _event(
-        "OPT_CLONE_CONSTRAINT_RELAXED",
-        OPTIMIZATION,
-        NOTE,
-        "Profile cloner relaxed calcium floor to locate mathematical fit.",
-    )
+    return _event("OPT_CLONE_CONSTRAINT_RELAXED", OPTIMIZATION, NOTE)
 
 
 def sparse_equalities_only() -> TelemetryEvent:
-    return _event(
-        "OPT_SPARSE_EQUALITIES_ONLY",
-        OPTIMIZATION,
-        NOTE,
-        "Sparse solve could not also meet the calcium minimum; the pinned "
-        "equalities are preserved and the shortfall is reported.",
-    )
+    return _event("OPT_SPARSE_EQUALITIES_ONLY", OPTIMIZATION, NOTE)
 
 
 def minimal_mass_achieved(
@@ -348,9 +273,6 @@ def minimal_mass_achieved(
         "OPT_MINIMAL_MASS_ACHIEVED",
         OPTIMIZATION,
         INFO,
-        f"Optimal mineral dose identified: Total added salt mass is {total_mass_g:.2f} g "
-        f"({dose_rate_g_l:.2f} g/L). Added mineral contribution to TDS: "
-        f"{added_tds_ppm:.1f} ppm.",
         total_mass_g=total_mass_g,
         dose_rate_g_l=dose_rate_g_l,
         added_tds_ppm=added_tds_ppm,
@@ -374,9 +296,6 @@ def acid_dose_prescribed(
         "ENZYMATIC_ACID_DOSE_PRESCRIBED",
         ENZYMATIC,
         INFO,
-        f"Mash acidification prescribed: {volume_ml:.2f} mL of {acid_medium} "
-        f"({meq_total:.1f} mEq) required to shift mash from pH {ph_start:.2f} toward "
-        f"target pH {ph_target:.2f}; model predicts pH {ph_after:.2f} after dosing.",
         volume_ml=volume_ml,
         acid_medium=acid_medium,
         meq_total=meq_total,
@@ -398,9 +317,6 @@ def alkaline_dose_prescribed(
         "ENZYMATIC_ALKALINE_DOSE_PRESCRIBED",
         ENZYMATIC,
         INFO,
-        f"Mash buffering prescribed: {mass_g:.2f} g of {agent} ({meq_total:.1f} mEq) "
-        f"required to raise mash pH from {ph_start:.2f} toward target pH {ph_target:.2f}; "
-        f"model predicts pH {ph_after:.2f} after dosing.",
         mass_g=mass_g,
         agent=agent,
         meq_total=meq_total,
@@ -415,10 +331,9 @@ def sparge_acid_prescribed(volume_ml: float, acid_medium: str, meq_total: float)
         "ENZYMATIC_SPARGE_ACID_PRESCRIBED",
         ENZYMATIC,
         INFO,
-        f"Sparge acidification prescribed: {volume_ml:.2f} mL of {acid_medium} "
-        f"({meq_total:.1f} mEq) required to neutralize sparge alkalinity and cap pH at "
-        f"{SPARGE_ACID_PH:.2f}.",
         volume_ml=volume_ml,
+        acid_medium=acid_medium,
+        meq_total=meq_total,
         target_ph=SPARGE_ACID_PH,
     )
 
@@ -430,10 +345,6 @@ def sparge_acid_not_required(
         "ENZYMATIC_SPARGE_ACID_NOT_REQUIRED",
         ENZYMATIC,
         INFO,
-        f"No sparge acid: the treated HLT's residual alkalinity is "
-        f"{residual_alkalinity_ppm:.1f} ppm as CaCO3, at or below the target; the "
-        f"calcium and magnesium in the liquor offset the source alkalinity "
-        f"({source_alkalinity_ppm:.1f} ppm).",
         residual_alkalinity_ppm=residual_alkalinity_ppm,
         source_alkalinity_ppm=source_alkalinity_ppm,
     )
@@ -444,9 +355,7 @@ def mash_ph_optimal(predicted_ph: float) -> TelemetryEvent:
         "ENZYMATIC_MASH_PH_OPTIMAL",
         ENZYMATIC,
         INFO,
-        f"Predicted mash pH ({predicted_ph:.2f}) is within the optimal enzymatic window "
-        f"({MASH_PH_OPTIMAL_LOW:.2f} - {MASH_PH_OPTIMAL_HIGH:.2f}). Optimal "
-        "alpha/beta-amylase activity projected.",
+        {"optimal_low": MASH_PH_OPTIMAL_LOW, "optimal_high": MASH_PH_OPTIMAL_HIGH},
         predicted_ph=predicted_ph,
     )
 
@@ -456,9 +365,7 @@ def mash_ph_out_of_bounds(predicted_ph: float, status: str) -> TelemetryEvent:
         "ENZYMATIC_MASH_PH_OUT_OF_BOUNDS",
         ENZYMATIC,
         WARNING,
-        f"Predicted mash pH ({predicted_ph:.2f}) is {status} (optimal: "
-        f"{MASH_PH_OPTIMAL_LOW:.2f} - {MASH_PH_OPTIMAL_HIGH:.2f}). Acid or alkaline "
-        "correction prescribed.",
+        {"optimal_low": MASH_PH_OPTIMAL_LOW, "optimal_high": MASH_PH_OPTIMAL_HIGH},
         predicted_ph=predicted_ph,
         status=status,
     )
@@ -472,26 +379,10 @@ def target_mash_ph_unreachable(
     mg_ppm: float,
     mitigations: Sequence[str],
 ) -> TelemetryEvent:
-    if reason == "below_model_floor":
-        message = (
-            f"Mash pH target {target_ph:.2f} is at or below the model floor "
-            f"({MASH_PH_FLOOR:.1f}); the model saturates there. The current correction "
-            f"neutralises all available alkalinity and predicts pH {predicted_ph:.2f}. "
-            f"Mitigations: choose a target above {MASH_PH_FLOOR:.1f}, increase grist "
-            "acidity, or lower the Ca/Mg target."
-        )
-    else:
-        message = (
-            f"Mash pH target {target_ph:.2f} is above the model ceiling "
-            f"({MASH_PH_CEIL:.1f}); the model saturates there. The current vector predicts "
-            f"pH {predicted_ph:.2f} with no correction. Mitigations: choose a target below "
-            f"{MASH_PH_CEIL:.1f}, or increase alkalinity/use a lower-acidity grist."
-        )
     return _event(
         "TARGET_MASH_PH_UNREACHABLE",
         ENZYMATIC,
         WARNING,
-        message,
         reason=reason,
         target_ph=target_ph,
         predicted_ph=predicted_ph,
@@ -508,8 +399,6 @@ def target_mash_ph_missed(target_ph: float, achieved_ph: float) -> TelemetryEven
         "TARGET_MASH_PH_MISSED",
         ENZYMATIC,
         WARNING,
-        f"Dose inversion missed the mash pH target (target {target_ph:.2f}, achieved "
-        f"{achieved_ph:.2f}). This is a solver defect; report the batch inputs.",
         target_ph=target_ph,
         achieved_ph=achieved_ph,
         tolerance=MASH_PH_TARGET_TOLERANCE,
@@ -522,25 +411,11 @@ def target_mash_ph_missed(target_ph: float, achieved_ph: float) -> TelemetryEven
 
 
 def salt_dissolution_limit() -> TelemetryEvent:
-    return _event(
-        "OPERATIONAL_SALT_DISSOLUTION_LIMIT",
-        OPERATIONAL,
-        WARNING,
-        "Low salt solubility: Chalk (CaCO3) has extremely low solubility at room "
-        "temperature. Ensure chalk is added directly to the mash tun with grains, or "
-        "substitute Baking Soda/Pickling Lime.",
-    )
+    return _event("OPERATIONAL_SALT_DISSOLUTION_LIMIT", OPERATIONAL, WARNING)
 
 
 def hlt_surplus(surplus_l: float) -> TelemetryEvent:
-    return _event(
-        "OPERATIONAL_HLT_SURPLUS",
-        OPERATIONAL,
-        WARNING,
-        f"HLT surplus detected: Treated liquor exceeds sparge demand by {surplus_l:.2f} L. "
-        "Surplus minerals will be left behind in the HLT.",
-        surplus_l=surplus_l,
-    )
+    return _event("OPERATIONAL_HLT_SURPLUS", OPERATIONAL, WARNING, surplus_l=surplus_l)
 
 
 TELEMETRY_CODES: frozenset[str] = frozenset(

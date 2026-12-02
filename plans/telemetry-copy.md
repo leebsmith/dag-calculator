@@ -8,10 +8,16 @@ status: partially shipped
 
 # Telemetry copy — retiring solver-authored prose
 
-> **Status (2026-12).** T.0 shipped: the water panel re-authors one warning
-> (`OPERATIONAL_HLT_SURPLUS`) from a client copy table, so that line no longer
-> prints a metric figure beside gallon readouts. The catalog and the renderer
-> swap below remain proposed.
+> **Status (2026-12).** Shipped in full, with one change of form from the
+> staging below: instead of the report re-rendering findings from `code` and
+> `context`, the *solver* renders its sentence from the catalog at emit time.
+> `data/telemetry-copy.json` is now the one home for every water finding
+> sentence; the boundary envelope is unchanged, so `warnings`/`notes` and the
+> frozen bundle keep working, and the regenerated conformance fixture proved the
+> projection byte-identical. The client renders its panel lines from the same
+> catalog through a generated module. What remains is copy for panels beyond the
+> water warnings and, if the envelope ever drops `message`, the report-side
+> renderer sketched in T.2.
 
 ## Goal
 
