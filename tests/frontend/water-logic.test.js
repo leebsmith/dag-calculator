@@ -94,9 +94,25 @@ test("waterWarnings keeps WARNING entries once, in order, and drops the rest", (
     { severity: "WARNING", code: "w4", message: "mash pH high" },
   ];
   assert.deepEqual(waterWarnings(log), [
-    { code: "w1", message: "calcium below floor" },
-    { code: "w4", message: "mash pH high" },
+    { code: "w1", message: "calcium below floor", context: {}, text: "calcium below floor" },
+    { code: "w4", message: "mash pH high", context: {}, text: "mash pH high" },
   ]);
+});
+
+test("waterWarnings restates the surplus finding without its metric figure", () => {
+  const log = [
+    {
+      severity: "WARNING",
+      code: "OPERATIONAL_HLT_SURPLUS",
+      message: "HLT surplus detected: Treated liquor exceeds sparge demand by 25.85 L.",
+      context: { surplus_l: 25.85 },
+    },
+  ];
+  const [warning] = waterWarnings(log);
+  assert.deepEqual(warning.context, { surplus_l: 25.85 }, "the context survives the projection");
+  assert.equal(warning.text, "Surplus minerals will be left behind in the HLT.");
+  assert.doesNotMatch(warning.text, /L\b/, "the panel line carries no metric figure");
+  assert.match(warning.message, /25\.85 L/, "the solver sentence stays available for the report");
 });
 
 test("waterWarnings treats an absent log as no warnings", () => {

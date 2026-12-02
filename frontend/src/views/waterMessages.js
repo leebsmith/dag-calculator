@@ -116,3 +116,15 @@ export function phLine(uncorrectedPh, correctedPh, mashRows, spargeRows) {
   const suffix = corrections.length > 0 ? ` · ${corrections.join(" · ")}` : " · no correction";
   return `${before} → ${after}${suffix}`;
 }
+
+// The panel restates a solver warning as the consequence it describes, never as
+// a second copy of a quantity: the figure already lives in the readout beside
+// it, in the reader's units. Codes without an entry keep the solver's sentence.
+export const WATER_WARNING_LINES = {
+  OPERATIONAL_HLT_SURPLUS: "Surplus minerals will be left behind in the HLT.",
+};
+
+export function waterWarningLine(warning) {
+  return WATER_WARNING_LINES[warning?.code] ?? warning?.message ?? "";
+}
+

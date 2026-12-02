@@ -57,8 +57,12 @@ report.
 The source report picker carries identity only; source ions render solely in the
 grid's Source column. Predicted pH/status is a Water group determination and is
 not repeated in the fieldset. The warning badge counts the WARNING telemetry
-entries and opens the Water group, which prints those messages above its
-readouts; INFO and NOTE entries remain in the full log.
+entries and opens the Water group, which prints them above its readouts; INFO and
+NOTE entries remain in the full log. A finding whose text embeds a figure is
+restated there as its consequence — the surplus line names the stranded minerals
+and leaves the volume to the readout beside it — so the panel never prints a
+metric number next to its unit-aware readouts. The report keeps the solver's own
+sentence and figure.
 
 ### Precision
 

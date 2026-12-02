@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   WATER_HINTS,
   WATER_STATUS,
+  WATER_WARNING_LINES,
   floorNotice,
   phLine,
   phStatusLabel,
@@ -15,6 +16,7 @@ import {
   rowState,
   statusFor,
   targetWarning,
+  waterWarningLine,
 } from "../../frontend/src/views/waterMessages.js";
 
 const STATUSES = new Set(Object.values(WATER_STATUS));
@@ -68,4 +70,20 @@ test("the floor notice states the state it is in", () => {
   assert.match(floorNotice(1, true, 50, 60), /Not used while calcium/);
   assert.match(floorNotice(1, true, 200, 60), /objective wins/);
   assert.equal(floorNotice(2, false, 50, 0), "");
+});
+
+test("the warning copy restates the consequence, never a metric figure", () => {
+  assert.equal(
+    waterWarningLine({ code: "OPERATIONAL_HLT_SURPLUS", message: "metric sentence" }),
+    WATER_WARNING_LINES.OPERATIONAL_HLT_SURPLUS
+  );
+  assert.doesNotMatch(WATER_WARNING_LINES.OPERATIONAL_HLT_SURPLUS, /\d/);
+});
+
+test("an unmapped code keeps the solver's sentence", () => {
+  assert.equal(
+    waterWarningLine({ code: "GUARDRAIL_SODIUM_ABOVE_RECOMMENDED", message: "solver words" }),
+    "solver words"
+  );
+  assert.equal(waterWarningLine(undefined), "");
 });

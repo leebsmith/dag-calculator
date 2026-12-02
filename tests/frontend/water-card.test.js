@@ -583,7 +583,14 @@ test("telemetry severity drives the warning count and the panel's warning list",
 
   assert.equal(app.waterWarningCount, 1);
   assert.equal(app.waterSummary.warningLabel, "1 warning");
-  assert.deepEqual(app.waterSummary.warnings, [{ code: "w", message: "warning message" }]);
+  assert.deepEqual(app.waterSummary.warnings, [
+    {
+      code: "w",
+      message: "warning message",
+      context: {},
+      text: "warning message",
+    },
+  ]);
   assert.equal(app.waterDetails.telemetry.length, 3);
 }));
 

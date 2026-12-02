@@ -11,7 +11,7 @@ import {
   provenanceFor,
 } from "../utils.js";
 import { WATER_ION_BY_PIN, heldFromProfile } from "./registry/water.js";
-import { constraintLabel, phLine } from "./waterMessages.js";
+import { constraintLabel, phLine, waterWarningLine } from "./waterMessages.js";
 import { registry } from "./registry/index.js";
 
 const ADDITIONS = [
@@ -157,7 +157,8 @@ export function waterWarnings(entries) {
     const message = String(entry.message ?? "").trim();
     if (!message || seen.has(message)) continue;
     seen.add(message);
-    warnings.push({ code: entry.code ?? "", message });
+    const warning = { code: entry.code ?? "", message, context: entry.context ?? {} };
+    warnings.push({ ...warning, text: waterWarningLine(warning) });
   }
   return warnings;
 }

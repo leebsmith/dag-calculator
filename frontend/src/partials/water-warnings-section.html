@@ -1,5 +1,5 @@
 <template x-if="group.id === 'water'">
   <template x-for="warning in waterSummary.warnings" :key="warning.message">
-    <p class="panel-note--warning" x-text="warning.message"></p>
+    <p class="panel-note--warning" x-text="warning.text"></p>
   </template>
 </template>
